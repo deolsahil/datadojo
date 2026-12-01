@@ -36,18 +36,20 @@ def pyinstaller():
     subprocess.run(args, check=True)
 
 
-def mac_mic_permission():
-    """Interview answers can be spoken: macOS only shows the microphone prompt if Info.plist says why."""
+def mac_info_plist():
+    """Info.plist: the real version (Finder's Get Info showed PyInstaller's 0.0.0), and why we ask for the microphone
+    (interview answers can be spoken; macOS only shows the prompt if Info.plist says why)."""
     app = DIST / "DataDojo.app"
     info = app / "Contents" / "Info.plist"
     d = plistlib.loads(info.read_bytes())
+    d["CFBundleShortVersionString"] = d["CFBundleVersion"] = __version__
     d["NSMicrophoneUsageDescription"] = "DataDojo records your spoken interview answers and transcribes them on this computer."
     info.write_bytes(plistlib.dumps(d))
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)  # editing Info.plist breaks the ad-hoc signature
 
 
 def mac_dmg():
-    mac_mic_permission()
+    mac_info_plist()
     arch = "arm64" if platform.machine() == "arm64" else "x64"
     stage = BUILD / "dmg"
     shutil.rmtree(stage, ignore_errors=True)
