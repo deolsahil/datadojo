@@ -1,5 +1,6 @@
 title = "Stable softmax and cross-entropy"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "easy"
 pattern = "ml-algorithms"
 lists = ["ml-ai"]

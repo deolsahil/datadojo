@@ -31,7 +31,8 @@ def main():
     from http.server import ThreadingHTTPServer
     from datadojo.__main__ import free_port
     from datadojo.paths import DATA_HOME
-    from datadojo.server import Handler
+    from datadojo.server import Handler, engines
+    threading.Thread(target=engines, daemon=True).start()  # find the engines now, so the picker is instant
 
     port = free_port(8517)
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)  # loopback only

@@ -121,10 +121,16 @@ Reply with ONLY a JSON object, no prose before or after:
             raw = llm.chat(system, [{"role": "user", "content": "Candidate's answer:\n" + answer}], strict=True, json_mode=True)
         except Exception as e:
             return base | {"error": f"Couldn't reach the coach ({llm._reason(e)}). Check yourself against the rubric below, or fix coach setup."}
-        data = _json(raw) or {}
-        if isinstance(data.get("rubric"), list) and data["rubric"]:
+        data = _json(raw)
+        data = data if isinstance(data, dict) else {}  # a JSON array or a bare string is as malformed as no JSON
+        if isinstance(data.get("rubric"), list) and any(isinstance(r, dict) for r in data["rubric"]):
             break
-    verdicts = {int(r.get("point", i + 1)): r for i, r in enumerate(data.get("rubric") or []) if isinstance(r, dict)}
+    def point(r, i):  # "1", 1, "1." or junk: fall back to the item's position rather than failing the whole grade
+        try:
+            return int(str(r.get("point", i + 1)).strip().rstrip("."))
+        except ValueError:
+            return i + 1
+    verdicts = {point(r, i): r for i, r in enumerate(data.get("rubric") or []) if isinstance(r, dict)}
     rubric = []
     for i in range(len(q["rubric"])):
         r = verdicts.get(i + 1, {})

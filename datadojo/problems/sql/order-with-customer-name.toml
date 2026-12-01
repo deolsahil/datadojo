@@ -29,3 +29,11 @@ tables.orders = { columns = "id INT, customer_id INT, amount INT", rows = [[10, 
 [[tests]]  # no orders at all
 tables.customers = { columns = "id INT, name STRING", rows = [[1, "Ann"]] }
 tables.orders = { columns = "id INT, customer_id INT, amount INT", rows = [] }
+
+[[wrong]]  # review 2026-12: right rows under the wrong column names used to pass 2/2
+why = "right rows, wrong column names (x, y, amount)"
+code = """
+SELECT o.id AS x, c.name AS y, o.amount
+FROM orders o
+JOIN customers c ON c.id = o.customer_id
+"""

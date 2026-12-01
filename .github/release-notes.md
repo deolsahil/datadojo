@@ -1,4 +1,31 @@
-## What's new in 0.3.7
+## What's new in 0.3.8
+
+**🔴 A smarter editor**
+- Mistakes are underlined as you type: red for errors, yellow for warnings. Hover to see why. Your code is never run.
+- **SQL on DuckDB, SQLite, PostgreSQL and SQL Server:** the real engine checks your query against the problem's tables, so a misspelled column or table is caught before you press Run, with the engine's own message.
+- **Run waits for you to fix red errors.** Instead of running code the engine will reject, it lists each error with its line (click to jump there). *Run anyway* is one click away.
+- A hint when a missing comma turns a column into a new name (`SELECT id amount`).
+- **Spark SQL:** syntax errors are underlined as you type.
+- A yellow warning when your query returns different columns from the ones the problem asks for, and when a trailing comma would be rejected by other engines.
+- **Python and PySpark:** syntax errors, misspelled names and tables that don't exist are underlined in red; unused variables and imports in yellow.
+
+**✅ Fairer grading**
+- SQL answers must return the right column names in the right order, even when the result is empty.
+- Problems where order matters (such as a train/test split) no longer accept the parts in the wrong order.
+
+**🗄️ Real SQL Server**
+- Practise T-SQL on a real **SQL Server 2022**. Pick it in the engine menu and DataDojo sets it up by itself: it starts Docker, downloads SQL Server once (about 1.5 GB) and starts it in seconds after that. It stops when you quit DataDojo.
+- If Docker isn't installed, DataDojo tells you what to install. SQL Server needs macOS 15 or later on a Mac.
+
+**🧪 Real engines only**
+- The emulated dialects are gone. DuckDB, SQLite, PostgreSQL, Spark SQL and SQL Server run your SQL exactly as you wrote it, so an error is never hidden by an automatic translation.
+
+**🛠️ More reliable**
+- Run always comes back: if something goes wrong you get a clear message instead of a stuck button.
+- A missing SQL engine no longer stops Python problems from running.
+- Interview answers are graded even when the coach's reply is incomplete; if grading fails you can still assess yourself.
+
+## New in 0.3.7
 
 **✨ A cleaner, calmer DataDojo**
 - New look throughout: a clean sans-serif for reading, a code font only where there's code, and neat small labels.

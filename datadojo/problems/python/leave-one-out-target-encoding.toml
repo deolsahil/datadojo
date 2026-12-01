@@ -1,5 +1,6 @@
 title = "Target encoding without leakage"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "hard"
 pattern = "ml-features"
 lists = ["ml-ai"]

@@ -48,7 +48,7 @@ Update later with `uv tool upgrade datadojo`.
 | Real PostgreSQL engine | PostgreSQL 14+ (`pg_ctl`, `initdb` on `PATH`) | DataDojo runs its own private instance; your databases are never touched |
 | Spoken interview answers | nothing | the Interview page offers a one-time ~300 MB download of local Whisper speech-to-text |
 
-SQL on DuckDB, SQLite and emulated dialects, and all Python problems, need nothing extra.
+SQL on DuckDB and SQLite, and all Python problems, need nothing extra.
 
 ## Privacy
 
@@ -68,8 +68,9 @@ SQL on DuckDB, SQLite and emulated dialects, and all Python problems, need nothi
   Databricks & Iceberg* (time travel, VACUUM, OPTIMIZE, Z-order, liquid clustering, Iceberg partitions).
 - **Spark case studies:** a real situation (a skewed join, a slow table, a bad overwrite), pick the right fix, and
   see why. Some problems check Spark's actual plan, so they only pass with the technique they teach.
-- **Any engine:** DuckDB, SQLite, PostgreSQL, Spark SQL, and MySQL / Snowflake / BigQuery / SQL Server /
-  Oracle / Redshift syntax (translated with sqlglot); Python 3.10 to 3.15; PySpark 3.4 to 4.x.
+- **Real engines only:** DuckDB, SQLite, PostgreSQL, Spark SQL and SQL Server 2022 run your SQL as written (no dialect
+  translation), so a query that passes is one that engine really accepts. SQL Server runs in Docker: pick it and DataDojo
+  starts Docker, downloads SQL Server once (about 1.5 GB) and runs it for you; Python 3.10 to 3.15; PySpark 3.4 to 4.x.
 - **Coaching workspace:** six-stage coach chat, timer, hints, submissions, and "Report a mistake" on every problem.
 - **Execution map:** after a solve, see what the engine did next to the reference solution: Spark stages and shuffles,
   SQL steps with row counts, Python line counts and growth. Click any step for the rows that passed through it.
@@ -115,8 +116,6 @@ from the default engine (DuckDB / Python 3.12 / PySpark 3.5), so grading compare
 
 - SQL, real engines: DuckDB (default), SQLite, PostgreSQL (private cluster in the data folder, started on
   first use, stopped with the app), Spark SQL.
-- SQL, emulated: your query is translated to DuckDB with sqlglot and the translated SQL is shown.
-  Syntax is that dialect's; semantics are DuckDB's.
 - Python: any of 3.10 to 3.15 found by `uv python find` (`uv python install 3.X` to add one).
 - PySpark: the app's own 3.5 plus any `pyspark-*` venv in the data folder's `envs/`, e.g.
 

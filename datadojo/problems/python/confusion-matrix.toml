@@ -1,5 +1,6 @@
 title = "Confusion matrix"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "easy"
 pattern = "ml-metrics"
 lists = ["ml-ai"]

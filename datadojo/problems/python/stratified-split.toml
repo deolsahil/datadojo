@@ -1,5 +1,6 @@
 title = "Stratified train/test split"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "medium"
 pattern = "ml-features"
 lists = ["ml-ai"]
@@ -41,3 +42,21 @@ args = [["a", "b", "a", "b", "a"], 0.2]
 args = [[1, 1, 1], 0.0]
 [[tests]]
 args = [[2, 1, 2, 1, 2, 1, 2, 1], 0.25]
+
+[[wrong]]  # review 2026-12: train and test swapped used to pass 4/4
+why = "returns [test, train] instead of [train, test]"
+code = """
+import math
+
+def stratified_split(labels, test_ratio):
+    groups = {}
+    for i, y in enumerate(labels):
+        groups.setdefault(y, []).append(i)
+    train, test = [], []
+    for y in sorted(groups):
+        idx = groups[y]
+        n_test = math.floor(len(idx) * test_ratio + 0.5)
+        test += idx[:n_test]
+        train += idx[n_test:]
+    return [sorted(test), sorted(train)]
+"""

@@ -1,5 +1,6 @@
 title = "BM25 keyword ranking"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "hard"
 pattern = "ai-retrieval"
 lists = ["ml-ai"]

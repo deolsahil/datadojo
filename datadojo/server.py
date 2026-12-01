@@ -1,5 +1,5 @@
 """DataDojo server: JSON API + static UI. Start it with the `datadojo` command (see __main__.py)."""
-import atexit, datetime, re, functools, webbrowser, hashlib, json, os, shutil, sqlite3, subprocess, sys, tempfile, threading, tomllib, urllib.request
+import atexit, datetime, re, functools, webbrowser, hashlib, json, os, shutil, sqlite3, subprocess, sys, tempfile, threading, time, tomllib, urllib.request
 from collections import Counter
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -128,8 +128,6 @@ def save_feedback(b, probs):
 # dialect/version choice only changes how the learner's code runs, never what is correct.
 
 DEFAULT_ENGINE = {"sql": "duckdb", "python": f"{sys.version_info[0]}.{sys.version_info[1]}", "pyspark": "default"}
-EMULATED = {"mysql": "MySQL", "snowflake": "Snowflake", "bigquery": "BigQuery", "tsql": "SQL Server (T-SQL)",
-            "oracle": "Oracle", "redshift": "Redshift"}
 PG_DIR, PG_PORT = DATA_HOME / "pg", "55432"
 PG_SOCKETS = Path(tempfile.gettempdir()) / f"datadojo-pg-{os.getuid() if hasattr(os, 'getuid') else 'win'}"  # short, space-free
 
@@ -153,20 +151,29 @@ def sh(*cmd):
         return ""
 
 
+def has_duckdb():
+    try:
+        import duckdb  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 @functools.cache
 def engines():
-    import duckdb
     try:  # the pip install ships PySpark; the desktop app installs it on demand (see install_pyspark)
         import pyspark
         bundled_spark = pyspark.__version__
     except ImportError:
         bundled_spark = None
-    sql = [{"id": "duckdb", "label": f"DuckDB {duckdb.__version__}", "kind": "native"},
-           {"id": "sqlite", "label": f"SQLite {sqlite3.sqlite_version}", "kind": "native"}]
+    sql = []
+    if has_duckdb():  # each engine is discovered on its own: a missing one never takes the others (or Python) down
+        import duckdb
+        sql.append({"id": "duckdb", "label": f"DuckDB {duckdb.__version__}", "kind": "native"})
+    sql.append({"id": "sqlite", "label": f"SQLite {sqlite3.sqlite_version}", "kind": "native"})
     if shutil.which("pg_ctl") and shutil.which("initdb"):
         sql.append({"id": "postgres", "label": sh("postgres", "--version").replace("postgres (PostgreSQL)", "PostgreSQL"),
                     "kind": "native"})
-    sql += [{"id": k, "label": f"{v} (emulated)", "kind": "emulated"} for k, v in EMULATED.items()]
 
     python = []
     for minor in range(10, 16):
@@ -192,6 +199,7 @@ def engines():
         sql.insert(3 if len(sql) > 2 and sql[2]["id"] == "postgres" else 2,
                    {"id": "spark-sql", "label": pyspark_envs[0]["label"].replace("PySpark", "Spark SQL").split(" ·")[0],
                     "kind": "native", "path": pyspark_envs[0]["path"], "java": pyspark_envs[0]["java"]})
+    sql.append({"id": "mssql", "label": "SQL Server 2022", "kind": "docker"})  # set up on first use (see start_mssql)
     return {"sql": sql, "python": python, "pyspark": pyspark_envs}
 
 
@@ -310,6 +318,162 @@ def ensure_postgres():
     return {"DOJO_PG_HOST": host, "DOJO_PG_PORT": PG_PORT}
 
 
+# ---- SQL Server (real SQL Server 2022 in Docker, managed by DataDojo) ----------
+MSSQL_IMAGE = "mcr.microsoft.com/mssql/server:2022-latest"
+MSSQL_NAME = "datadojo-mssql-" + hashlib.sha256(str(DATA_HOME).encode()).hexdigest()[:8]  # one container per data folder
+mssql_state = {"status": "idle", "error": None}
+_mssql_lock = threading.Lock()
+
+
+def tool(name):
+    """Find a CLI even when the desktop app was opened from Finder, whose PATH skips Homebrew and Docker's folders."""
+    home = Path.home()
+    for d in (None, "/opt/homebrew/bin", "/usr/local/bin", home / ".rd/bin", home / ".docker/bin",
+              "/Applications/Docker.app/Contents/Resources/bin", r"C:\Program Files\Docker\Docker\resources\bin"):
+        found = shutil.which(name) if d is None else shutil.which(name, path=str(d))
+        if found:
+            return found
+    return None
+
+
+def _docker(*args, timeout=60):
+    env = os.environ | {"PATH": os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin", "/usr/local/bin"])}
+    flags = {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+    return subprocess.run([tool("docker"), *args], capture_output=True, text=True, timeout=timeout, env=env, **flags)
+
+
+def _mssql_password():
+    f = DATA_HOME / "mssql-password"
+    if not f.exists():
+        import secrets
+        f.write_text(secrets.token_urlsafe(18) + "Aa1!")  # SQL Server insists on upper, lower, digit and symbol
+        f.chmod(0o600)
+    return f.read_text().strip()
+
+
+def _mssql_env():
+    r = _docker("port", MSSQL_NAME, "1433/tcp", timeout=15)
+    port = r.stdout.strip().splitlines()[0].rsplit(":", 1)[-1] if r.returncode == 0 and r.stdout.strip() else None
+    return {"DOJO_MSSQL_PORT": port, "DOJO_MSSQL_PASSWORD": _mssql_password()} if port else None
+
+
+def _mssql_up(env, wait=0):
+    """Can we log in? Waits up to `wait` seconds (SQL Server takes a few seconds after the container starts)."""
+    import pymssql
+    end = time.time() + wait
+    while True:
+        try:
+            pymssql.connect(server="127.0.0.1", port=env["DOJO_MSSQL_PORT"], user="sa", password=env["DOJO_MSSQL_PASSWORD"],
+                            login_timeout=3).close()
+            return True
+        except Exception:
+            if time.time() >= end:
+                return False
+            time.sleep(1)
+
+
+def _start_docker():
+    """Start Docker if it's installed but not running: Colima (the profile Docker points at) or Docker Desktop."""
+    if _docker("info", timeout=20).returncode == 0:
+        return
+    mssql_state["status"] = "starting Docker"
+    ctx = _docker("context", "show", timeout=10).stdout.strip()
+    colima = tool("colima")
+    if colima and (ctx.startswith("colima") or not Path("/Applications/Docker.app").exists()):
+        profile = ctx.split("colima-", 1)[1] if ctx.startswith("colima-") else "default"
+        args = [colima, "start", profile]
+        if not (Path.home() / ".colima" / profile).exists() and sys.platform == "darwin":
+            args += ["--vm-type", "vz", "--vz-rosetta", "--memory", "4"]  # SQL Server is x86: Rosetta runs it fast
+        env = os.environ | {"PATH": os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin", "/usr/local/bin"])}
+        r = subprocess.run(args, capture_output=True, text=True, timeout=600, env=env)
+        if r.returncode:
+            raise RuntimeError("Couldn't start Colima: " + (r.stderr.strip().splitlines() or ["unknown error"])[-1][:300])
+    elif sys.platform == "darwin" and Path("/Applications/Docker.app").exists():
+        subprocess.run(["open", "-a", "Docker"])
+    elif os.name == "nt" and Path(r"C:\Program Files\Docker\Docker\Docker Desktop.exe").exists():
+        subprocess.Popen([r"C:\Program Files\Docker\Docker\Docker Desktop.exe"])
+    end = time.time() + 180
+    while _docker("info", timeout=20).returncode != 0:
+        if time.time() > end:
+            raise RuntimeError("Docker didn't start within 3 minutes. Open Docker yourself, then try again.")
+        time.sleep(3)
+
+
+def _pull_mssql():
+    """docker pull, reporting progress as the share of image layers finished (it prints one line per layer step)."""
+    env = os.environ | {"PATH": os.pathsep.join([os.environ.get("PATH", ""), "/opt/homebrew/bin", "/usr/local/bin"])}
+    proc = subprocess.Popen([tool("docker"), "pull", "--platform", "linux/amd64", MSSQL_IMAGE], stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, env=env, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    layers, fetched, done, tail = set(), set(), set(), []
+    for line in proc.stdout:  # per layer: "Download complete" (half way), then "Pull complete" (unpacked)
+        tail = (tail + [line.strip()])[-5:]
+        m = re.match(r"([0-9a-f]{12}): (.+)", line.strip())
+        if m:
+            layers.add(m.group(1))
+            if m.group(2).startswith(("Download complete", "Verifying")):
+                fetched.add(m.group(1))
+            if m.group(2).startswith(("Pull complete", "Already exists")):
+                fetched.add(m.group(1)); done.add(m.group(1))
+            mssql_state["progress"] = min(99, int(100 * (len(fetched) + len(done)) / (2 * len(layers))))
+    if proc.wait():
+        raise RuntimeError("Download failed: " + " ".join(tail)[-300:])
+    mssql_state["progress"] = 100
+
+
+def start_mssql():
+    """Make SQL Server ready by itself: start Docker, download the image once (~1.5 GB), start the container.
+    Returns the env the runner needs. Raises RuntimeError with a message for the learner."""
+    with _mssql_lock:
+        env = _mssql_env() if tool("docker") else None
+        if env and _mssql_up(env):
+            mssql_state.update(status="ready", error=None)
+            return env
+        try:
+            if not tool("docker"):
+                raise RuntimeError("no docker")
+            _start_docker()
+            if _docker("image", "inspect", MSSQL_IMAGE, timeout=30).returncode != 0:
+                mssql_state.update(status="downloading SQL Server", progress=0)
+                _pull_mssql()
+            mssql_state["status"] = "starting SQL Server"
+            state = _docker("inspect", "-f", "{{.State.Running}}", MSSQL_NAME, timeout=15)
+            if state.returncode != 0:  # first time: create it, published on a free loopback port only
+                r = _docker("run", "-d", "--name", MSSQL_NAME, "--platform", "linux/amd64", "-e", "ACCEPT_EULA=Y",
+                            "-e", f"MSSQL_SA_PASSWORD={_mssql_password()}", "-e", "MSSQL_MEMORY_LIMIT_MB=2048",
+                            "-p", "127.0.0.1::1433", MSSQL_IMAGE, timeout=120)
+            elif state.stdout.strip() != "true":
+                r = _docker("start", MSSQL_NAME, timeout=120)
+            else:
+                r = state
+            if r.returncode:
+                raise RuntimeError("Couldn't start the SQL Server container: " + r.stderr.strip()[-300:])
+            env = _mssql_env()
+            if not env or not _mssql_up(env, wait=120):
+                raise RuntimeError("SQL Server started but isn't accepting logins. Docker needs at least 2 GB of memory for it.")
+            atexit.register(lambda: _docker("stop", "-t", "5", MSSQL_NAME, timeout=30))  # free its memory when DataDojo quits
+            mssql_state.update(status="ready", error=None)
+            return env
+        except Exception as e:
+            msg = str(e) or e.__class__.__name__
+            mssql_state.update(status="no docker" if msg == "no docker" else "error", error=None if msg == "no docker" else msg[:400])
+            raise RuntimeError(msg)
+
+
+def setup_mssql():
+    """Start start_mssql in the background (the picker's set-up panel polls mssql_state)."""
+    if mssql_state["status"] in ("idle", "error", "no docker"):
+        mssql_state.update(status="checking Docker", error=None)
+        threading.Thread(target=_try, args=(start_mssql,), daemon=True).start()
+    return mssql_state
+
+
+def _try(fn):
+    try:
+        fn()
+    except Exception:
+        pass  # the message is in mssql_state
+
+
 def execute(p, code, engine, map=False, scale=False):
     """Run code over all tests of p with the given engine; returns runner output or {"error"}."""
     lang = p["lang"]
@@ -331,6 +495,12 @@ def execute(p, code, engine, map=False, scale=False):
             env |= ensure_postgres()
         except (OSError, subprocess.CalledProcessError) as e:
             return {"error": f"Could not start PostgreSQL: {e}"}
+    elif engine == "mssql":
+        try:
+            env |= start_mssql()
+        except RuntimeError as e:
+            return {"error": "SQL Server needs Docker. Install Docker Desktop (docker.com) or Colima, then pick SQL Server again."
+                    if str(e) == "no docker" else f"SQL Server isn't ready: {e}"}
     env["PYSPARK_PYTHON"] = env["PYSPARK_DRIVER_PYTHON"] = python
     limit = TIMEOUT[lang] + (240 if scale else 0)  # at scale: several big runs of two solutions
     # ponytail: fresh process + timeout only, no memory cap/sandbox; fine for your own code on your own machine
@@ -385,42 +555,8 @@ def execution_map(p, code, engine=None):
     return {"yours": yours, "reference": ref}
 
 
-TRANSLATION_ERRORS = re.compile(r"ParseError|TokenError|Parser Error|Binder Error|Catalog Error|Unsupported|not supported|"
-                                r"No function matches|Invalid expression", re.I)
 _ai_sql = {}
 
-
-def translation_failed(got):
-    errs = [got.get("error") or ""] + [o.get("error") or "" for o in got.get("outputs", [])]
-    return any(TRANSLATION_ERRORS.search(e) for e in errs)
-
-
-def ai_translate(p, code, dialect):
-    """Translate another SQL dialect to DuckDB with the coach's model when sqlglot can't. Faithful, never "fixed":
-    a wrong answer must stay wrong. Accepted only if it parses as one or more read-only queries. None on any failure."""
-    import sqlglot
-    from sqlglot import exp
-    key = hashlib.sha256(f"{dialect}\0{code}".encode()).hexdigest()
-    if key in _ai_sql:
-        return _ai_sql[key]
-    schema = "\n".join(f"CREATE TABLE {n} ({tb['columns']});" for n, tb in p["tests"][0]["tables"].items())
-    system = f"""You translate SQL from {EMULATED[dialect]} to DuckDB SQL.
-Translate exactly. Keep the query's meaning, column names, aliases, ordering and row results identical, INCLUDING any
-mistakes: never fix, simplify, optimize or change the logic. Only change syntax and function names so DuckDB runs it.
-Reply with only the DuckDB SQL, no explanation and no code fences.
-
-Tables:
-{schema}"""
-    try:
-        out = llm.chat(system, [{"role": "user", "content": code}], strict=True).strip()
-        out = re.sub(r"^```\w*\s*|\s*```$", "", out).strip()
-        trees = [e for e in sqlglot.parse(out, read="duckdb") if e is not None]
-        if not trees or not all(isinstance(e, exp.Query) for e in trees):  # SELECT / WITH / UNION only: nothing that writes
-            return None
-    except Exception:
-        return None
-    _ai_sql[key] = out
-    return out
 
 
 def format_code(lang, code, engine):
@@ -428,7 +564,7 @@ def format_code(lang, code, engine):
     try:
         if lang == "sql":
             import sqlglot
-            dialect = {"spark-sql": "spark", "postgres": "postgres", "sqlite": "sqlite"}.get(engine or "duckdb", engine or "duckdb")
+            dialect = {"spark-sql": "spark", "postgres": "postgres", "sqlite": "sqlite", "mssql": "tsql"}.get(engine or "duckdb", engine or "duckdb")
             out = ";\n\n".join(e.sql(dialect=dialect, pretty=True) for e in sqlglot.parse(code, read=dialect) if e)
             return {"code": out + ("\n" if out else "")}
         import ast, black
@@ -444,6 +580,12 @@ def format_code(lang, code, engine):
         return {"error": "Can't format yet: fix the syntax error first" + (f" (line {line})." if line else ".")}
 
 
+def columns_ok(got, want):
+    """SQL: the statement names the output columns, so names and their order must match (case-insensitive: PostgreSQL
+    folds names to lowercase). Checked even when there are no rows, where the values alone would always match."""
+    return [str(c).lower() for c in got or []] == [str(c).lower() for c in want or []]
+
+
 def same(got, want, ordered):
     if not ordered and isinstance(got, list) and isinstance(want, list):
         got, want = sorted(got, key=repr), sorted(want, key=repr)
@@ -455,6 +597,9 @@ def clip(v, n=50):
 
 
 def run(p, code, engine=None):
+    if p["lang"] == "sql" and not has_duckdb():  # every SQL answer is checked against DuckDB's reference result
+        return {"error": "SQL problems need DuckDB, which is missing from this install. Reinstall DataDojo "
+                         "(or run: uv tool install --force git+https://github.com/deolsahil/datadojo). Python practice still works."}
     engine = engine or default_engine(p["lang"])
     if engine is None:
         return {"error": "PySpark isn't installed yet.", "needs": "pyspark"}
@@ -462,11 +607,6 @@ def run(p, code, engine=None):
     if "error" in exp:
         return {"error": "Reference solution failed (this is a problem bug, not yours):\n" + exp["error"]}
     got = execute(p, code, engine)
-    ai = None
-    if engine in EMULATED and translation_failed(got):
-        ai = ai_translate(p, code, engine)  # the automatic translator choked: ask the coach's model, then re-run on DuckDB
-        if ai:
-            got = execute(p, ai, "duckdb") | {"translated": ai}
     if "error" in got:
         return got | {"engine": engine}
     results = []
@@ -479,10 +619,14 @@ def run(p, code, engine=None):
             if "error" in g:
                 r.update(passed=False, error=g["error"])
             else:
-                r.update(got=clip(g["value"]), got_columns=g.get("columns"), passed=same(g["value"], e["value"], p.get("ordered", False)))
+                cols_bad = p["lang"] == "sql" and e.get("columns") is not None and not columns_ok(g.get("columns"), e["columns"])
+                r.update(got=clip(g["value"]), got_columns=g.get("columns"),
+                         passed=not cols_bad and same(g["value"], e["value"], p.get("ordered", False)))
+                if cols_bad:
+                    r["error"] = (f"Wrong columns: you returned {', '.join(map(str, g.get('columns') or [])) or 'none'}; "
+                                  f"expected {', '.join(e['columns'])} (names and order matter).")
         results.append(r)
-    return {"results": results, "stdout": got.get("stdout", ""), "translated": got.get("translated"), "engine": engine,
-            "translated_by": "ai" if ai else None}
+    return {"results": results, "stdout": got.get("stdout", ""), "engine": engine}
 
 
 STAGES = {
@@ -676,7 +820,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    # one guard for every request: an endpoint that raises answers with a JSON error instead of dropping the connection
+    # (a dropped request left the UI waiting forever, e.g. Run spinning when an engine was missing)
     def do_GET(self):
+        self._safely(self._get)
+
+    def do_POST(self):
+        self._safely(self._post)
+
+    def _safely(self, handler):
+        try:
+            handler()
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the window closed mid-request
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            try:
+                self.send_json({"error": f"Something went wrong inside DataDojo ({type(e).__name__}: {e}). Try again; if it keeps happening, report it."}, 500)
+            except Exception:
+                pass
+
+    def _get(self):
         parts = self.path.split("?")[0].strip("/").split("/")
         if parts == ["auth", "callback"]:  # "Sign in with ChatGPT" returns here in the browser
             from urllib.parse import parse_qsl, urlsplit
@@ -698,6 +863,13 @@ class Handler(SimpleHTTPRequestHandler):
             summary = [{k: p.get(k) for k in ("id", "title", "lang", "difficulty", "pattern", "lists", "tags", "kind")}
                        | {"solved": p["id"] in solved} for p in probs.values()]
             return self.send_json(load_catalog() | {"problems": summary})
+        if parts[1:] == ["mssql"]:  # SQL Server set-up state; notices a container that is already running
+            if mssql_state["status"] in ("idle", "error", "no docker", "ready"):
+                env = _mssql_env() if tool("docker") else None
+                up = bool(env and _mssql_up(env))
+                mssql_state.update(status="ready" if up else "idle" if mssql_state["status"] == "ready" else mssql_state["status"],
+                                   **({"error": None} if up else {}))
+            return self.send_json(mssql_state | {"docker": bool(tool("docker"))})
         if parts[1:] == ["engines"]:
             return self.send_json({lang: [{k: e[k] for k in ("id", "label", "kind")} for e in es]
                                    for lang, es in engines().items()}
@@ -797,7 +969,7 @@ class Handler(SimpleHTTPRequestHandler):
                                      "solved": any(s["passed"] for s in subs)})
         self.send_json({"error": "not found"}, 404)
 
-    def do_POST(self):
+    def _post(self):
         if self.path.startswith("/api/transcribe"):  # raw audio from MediaRecorder, not JSON
             n = int(self.headers.get("Content-Length", 0))
             if not 0 < n <= 25_000_000:
@@ -865,6 +1037,8 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/setup/skip":
             llm.save(llm.load() | {"setup_done": True, "coach_skipped": True})  # solve freely; coaches explain they are off
             return self.send_json({"ok": True})
+        if self.path == "/api/setup/mssql":
+            return self.send_json(setup_mssql() | {"docker": bool(tool("docker"))})
         if self.path == "/api/setup/pyspark":
             install_pyspark()
             return self.send_json(spark_install)
@@ -987,6 +1161,9 @@ class Handler(SimpleHTTPRequestHandler):
                 with db() as con:
                     con.execute("INSERT INTO events (problem, kind) VALUES (?, ?)", (p["id"], body["kind"]))
             return self.send_json({"ok": True})
+        if self.path == "/api/lint":  # live red/yellow underlines in the editor; never runs the code
+            from datadojo import lint
+            return self.send_json({"markers": lint.lint(p, body.get("code", ""), body.get("engine") or None)})
         if self.path == "/api/format":
             return self.send_json(format_code(p["lang"], body.get("code", ""), body.get("engine")))
         if self.path == "/api/scale":  # the map's "At scale" view: both solutions timed on grown data
@@ -1000,8 +1177,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def check(selectors=(), engine=None):
     """Validate problems: the solution passes its tests, and the starter code does not.
-    With engine, instead report whether each reference solution also passes on that engine. For an emulated dialect
-    the solution is first written in that dialect (sqlglot), so this measures the translation a learner relies on."""
+    With engine, instead report whether each reference solution also passes on that engine."""
     bad = 0
     for p in load_problems().values():
         if selectors and not {p["id"], p["pattern"], p["lang"]} & set(selectors):
@@ -1010,14 +1186,6 @@ def check(selectors=(), engine=None):
             continue
         if engine:
             code = p["solution"]
-            if p["lang"] == "sql" and engine in EMULATED:
-                import sqlglot
-                try:
-                    code = ";\n".join(sqlglot.transpile(code, read="duckdb", write=engine, pretty=True))
-                except Exception as e:
-                    bad += 1
-                    print(f"NO  {p['id']}  can't write it in {engine}: {str(e).splitlines()[0][:120]}")
-                    continue
             res = run(p, code, engine)
             ok = bool(res.get("results")) and all(t["passed"] for t in res["results"])
             bad += not ok
@@ -1029,6 +1197,10 @@ def check(selectors=(), engine=None):
         starter = run(p, p["starter"])
         if starter.get("results") and all(t["passed"] for t in starter["results"]):
             ok, res = False, {"error": "starter code passes every test; tests are too weak"}
+        for w in p.get("wrong", []):  # known-wrong answers (regression tests for the grader): each must fail
+            wr = run(p, w["code"])
+            if wr.get("results") and all(t["passed"] for t in wr["results"]):
+                ok, res = False, {"error": f"a known-wrong answer passes: {w.get('why', '')}"}
         bad += not ok
         print(f"{'ok ' if ok else 'BAD'} {p['lang']:8} {p['id']}" + ("" if ok else f"  {json.dumps(res)[:800]}"))
     return bad == 0

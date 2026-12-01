@@ -1,5 +1,6 @@
 title = "K-fold cross-validation indices"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "medium"
 pattern = "ml-features"
 lists = ["ml-ai"]

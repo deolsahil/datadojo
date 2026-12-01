@@ -89,6 +89,51 @@ def sql_postgres(query, tables):
             con.execute(f"DROP SCHEMA {schema} CASCADE")
 
 
+def mssql_types(ddl):
+    """Problem column types -> SQL Server: STRING has no SQL Server name, and TEXT can't be sorted or compared."""
+    for old, new in (("STRING", "NVARCHAR(4000)"), ("DOUBLE", "FLOAT"), ("BOOLEAN", "BIT"), ("TIMESTAMP", "DATETIME2")):
+        ddl = re.sub(rf"\b{old}\b", new, ddl, flags=re.I)
+    return ddl
+
+
+def mssql_connect(database="master", autocommit=True):
+    import pymssql
+    return pymssql.connect(server="127.0.0.1", port=os.environ["DOJO_MSSQL_PORT"], user="sa",
+                           password=os.environ["DOJO_MSSQL_PASSWORD"], database=database, autocommit=autocommit,
+                           login_timeout=5)
+
+
+class SQLServerError(Exception):
+    pass
+
+
+def sql_mssql(query, tables):
+    """Real SQL Server (DataDojo's Docker container): each run gets its own throwaway database, dropped afterwards."""
+    db = "run_" + uuid.uuid4().hex[:12]
+    con = mssql_connect()
+    cur = con.cursor()
+    cur.execute(f"CREATE DATABASE {db}")
+    try:
+        cur.execute(f"USE {db}")
+        for name, t in tables.items():
+            cur.execute(f"CREATE TABLE {name} ({mssql_types(t['columns'])})")
+            if t["rows"]:
+                marks = ", ".join(["%s"] * len(t["rows"][0]))
+                cur.executemany(f"INSERT INTO {name} VALUES ({marks})", [tuple(r) for r in t["rows"]])
+        try:
+            cur.execute(query)
+        except Exception as e:  # pymssql: (207, b"Invalid column name 'x'.DB-Lib error message ...") -> the server's words
+            raw = e.args[1] if len(e.args) > 1 else e.args[0] if e.args else e
+            raise SQLServerError(
+                (raw.decode(errors="replace") if isinstance(raw, bytes) else str(raw)).split("DB-Lib error")[0].strip()) from None
+        return rows_of(cur)
+    finally:
+        try:
+            cur.execute(f"USE master; ALTER DATABASE {db} SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE {db}")
+        finally:
+            con.close()
+
+
 def sql_spark(query, tables):
     for name, t in tables.items():
         spark_df(t).createOrReplaceTempView(name)
@@ -96,56 +141,13 @@ def sql_spark(query, tables):
     return [norm(list(r), sql=True) for r in df.collect()], df.columns
 
 
-TRANSLATED = []
 
 
-def to_duckdb(query, dialect, tables):
-    """Translate another dialect to DuckDB with sqlglot, patching gaps it leaves that learners hit:
-    - a CTE that refers to itself is recursive (T-SQL, Oracle and Snowflake don't write RECURSIVE; DuckDB needs it)
-    - in T-SQL, `+` between text values joins strings (sqlglot keeps it as arithmetic)"""
-    import sqlglot
-    from sqlglot import exp
-    text_cols = {c.lower() for t in tables.values() for c, typ in columns(t["columns"])
-                 if re.match(r"(string|n?varchar|text|n?char)", typ, re.I)}
-    str_funcs = tuple(f for f in (getattr(exp, n, None) for n in ("Upper", "Lower", "Substring", "Trim", "Concat", "Left",
-                                                                    "Right", "Replace", "DPipe", "Initcap")) if f)
-
-    def is_text(e):
-        if isinstance(e, exp.Literal):
-            return e.is_string
-        if isinstance(e, exp.Column):
-            return e.name.lower() in text_cols
-        if isinstance(e, exp.Cast):
-            return e.to.is_type(*exp.DataType.TEXT_TYPES)
-        if isinstance(e, (exp.Add, exp.Paren)):
-            return any(is_text(x) for x in (e.this, e.args.get("expression")) if x is not None)
-        return isinstance(e, str_funcs)
-
-    out = []
-    for tree in sqlglot.parse(query, read=dialect):
-        if tree is None:
-            continue
-        for w in tree.find_all(exp.With):
-            if any(t.name.lower() == c.alias_or_name.lower() for c in w.expressions for t in c.this.find_all(exp.Table)):
-                w.set("recursive", True)
-        if dialect == "tsql":
-            for add in list(tree.find_all(exp.Add)):
-                if is_text(add.this) or is_text(add.expression):
-                    add.replace(exp.DPipe(this=add.this, expression=add.expression))
-        out.append(tree.sql(dialect="duckdb"))
-    return ";\n".join(out)
 
 
-def sql_emulated(dialect):
-    def run(query, tables):
-        sql = to_duckdb(query, dialect, tables)
-        if not TRANSLATED:
-            TRANSLATED.append(sql)
-        return sql_duckdb(sql, tables)
-    return run
 
 
-SQL = {"duckdb": sql_duckdb, "sqlite": sql_sqlite, "postgres": sql_postgres, "spark-sql": sql_spark}
+SQL = {"duckdb": sql_duckdb, "sqlite": sql_sqlite, "postgres": sql_postgres, "mssql": sql_mssql, "spark-sql": sql_spark}
 
 
 # --- PySpark ----------------------------------------------------------------
@@ -593,7 +595,7 @@ def make_map(p, code, engine):
         res = {}
         if engine not in ("duckdb", None):  # every other engine is mapped on DuckDB, translating its dialect first
             import sqlglot
-            code = ";\n".join(sqlglot.transpile(code, read=engine, write="duckdb"))
+            code = ";\n".join(sqlglot.transpile(code, read={"mssql": "tsql"}.get(engine, engine), write="duckdb"))
             res["notes"] = [f"Mapped on DuckDB (your query was translated from {engine})."]
         out = duck_map(code, test["tables"])
         out["notes"] = res.get("notes", []) + out["notes"]
@@ -759,7 +761,7 @@ def scale_run(p, code, engine):
         import duckdb
         if engine not in ("duckdb", None):
             import sqlglot
-            src = {s: ";\n".join(sqlglot.transpile(q, read="spark" if engine == "spark-sql" else engine, write="duckdb"))
+            src = {s: ";\n".join(sqlglot.transpile(q, read={"spark-sql": "spark", "mssql": "tsql"}.get(engine, engine), write="duckdb"))
                    for s, q in src.items()}
         con = duckdb.connect()
         cancel = con.interrupt
@@ -842,7 +844,9 @@ def scale_run(p, code, engine):
 def run_one(p, code, test, engine):
     lang = p["lang"]
     if lang == "sql":
-        fn = SQL.get(engine) or sql_emulated(engine)
+        fn = SQL.get(engine)
+        if fn is None:
+            raise ValueError(f"unknown SQL engine {engine!r}")
         return fn(code, test["tables"])  # (rows, columns)
     if lang == "pyspark":
         out = spark_answer(p, code, spark(), {name: spark_df(t) for name, t in test["tables"].items()})
@@ -886,8 +890,6 @@ def main(argv=None):
             line = next((f" (line {f.lineno})" for f in reversed(tb) if f.filename == "<string>"), "")
             outputs.append({"error": f"{type(e).__name__}{line}: {e}"})
     res = {"outputs": outputs, "stdout": out.getvalue()[-5000:]}
-    if TRANSLATED:
-        res["translated"] = TRANSLATED[0]
     with open(res_path, "w", encoding="utf-8") as f:
         json.dump(res, f, default=str)
 

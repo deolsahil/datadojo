@@ -1,5 +1,6 @@
 title = "Linear regression by gradient descent"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "medium"
 pattern = "ml-algorithms"
 lists = ["ml-ai"]

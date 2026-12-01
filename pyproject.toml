@@ -1,6 +1,6 @@
 [project]
 name = "datadojo"
-version = "0.3.7"
+version = "0.3.8"
 description = "Local Data & AI interview practice (SQL, Python, PySpark, AI, ML) with friendly AI coaches."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -10,8 +10,10 @@ dependencies = [
     "pyspark>=3.5,<3.6",
     "sqlglot>=25",
     "psycopg[binary]>=3.2",
+    "pymssql>=2.3",  # SQL Server (DataDojo runs it in Docker)
     "anthropic>=0.70",
     "black>=24",
+    "pyflakes>=3",   # the editor's live error/warning underlines (datadojo/lint.py)
 ]
 
 [project.optional-dependencies]

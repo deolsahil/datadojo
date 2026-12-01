@@ -426,6 +426,16 @@ button.wide { width: 100%; margin-top: 20px; padding: 12px; font-size: 15px; bor
 .callout ul { margin: 6px 0 0; padding-left: 18px } .callout.ok { border-color: color-mix(in srgb, var(--easy) 35%, var(--line)); background: color-mix(in srgb, var(--easy) 6%, var(--card)) }
 .callout.ok b { color: var(--easy) } .callout.warn { border-color: color-mix(in srgb, var(--medium) 35%, var(--line)); background: color-mix(in srgb, var(--medium) 6%, var(--card)) }
 .callout.warn b { color: var(--medium) }
+.callout.bad { border-color: color-mix(in srgb, var(--hard) 35%, var(--line)); background: color-mix(in srgb, var(--hard) 6%, var(--card)) } .callout.bad b { color: var(--hard) }
+#fix-first .goto { font-family: var(--mono); margin-right: 6px }
+#fix-first .ff-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line) }
+#fix-first .ff-foot button { display: inline-flex; align-items: center; gap: 6px; flex: none }
+.ms-steps { list-style: none; margin: 10px 0 8px; padding: 0 } .ms-step { display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--dim) }
+.ms-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); flex: none; box-sizing: border-box; display: grid; place-items: center; font-size: 9px; line-height: 1 }
+.ms-step.now { color: var(--text) } .ms-step.now .ms-dot { border-color: var(--acc) }
+.ms-step.done { color: var(--text2) } .ms-step.done .ms-dot { border-color: var(--easy); background: var(--easy) } .ms-step.done .ms-dot::after { content: "✓"; color: var(--bg); font-weight: 700 }
+.ms-track { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 10px 0 6px } #ms-bar { height: 100%; width: 0; background: var(--acc); transition: width .6s ease }
+#ms-now { min-height: 1.5em; margin: 4px 0 0 }
 .ask-q { margin-top: 8px; color: var(--acc); padding: 0; border: 0 }
 .qz { padding: 14px 16px; margin: 10px 0 } .qz-opts { display: grid; gap: 6px; margin-top: 10px }
 .qz-opts button { text-align: left; padding: 8px 12px } .qz-opts button.right { border-color: var(--easy); background: color-mix(in srgb, var(--easy) 12%, var(--card)) }

@@ -1,5 +1,6 @@
 title = "Top-k retrieval by cosine similarity"
 lang = "python"
+ordered = true   # each position in the answer has a meaning: a reordered answer is wrong
 difficulty = "easy"
 pattern = "ai-retrieval"
 lists = ["ml-ai"]

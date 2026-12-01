@@ -1,7 +1,9 @@
 // DataDojo front end: hash-routed pages over the JSON API in server.py. No build step.
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const api = (path, body) => fetch(path, body && { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
+// never throws: a failed or dropped request comes back as { error }, so every caller re-enables its buttons and shows why
+const api = (path, body) => fetch(path, body && { method: 'POST', body: JSON.stringify(body) })
+  .then(r => r.json()).catch(() => ({ error: "DataDojo didn't answer that request. Check that it's still running, then try again." }));
 const LANGS = { sql: 'SQL', python: 'Python', pyspark: 'PySpark' };
 const STAGES = [
   ['understand', 'Understand', "Let's start with the problem. In your own words, what is it asking for? What does one output row (or the return value) represent?"],
@@ -607,8 +609,61 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     if (!opts.length) return sparkSetup(all);
     const pick = opts.some(o => o.id === saved) ? saved : all.default[p.lang];
     $('#engine').innerHTML = opts.map(o => `<option value="${o.id}" ${o.id === pick ? 'selected' : ''}>${esc(o.label)}${o.id === all.default[p.lang] ? ' · default' : ''}</option>`).join('');
+    if (opts.some(o => o.kind === 'docker')) api('/api/mssql').then(st => mssqlLabel(st.status === 'ready'));
+    $('#engine').dispatchEvent(new Event('change'));  // re-lint on the saved engine
   });
-  $('#engine').onchange = () => localStorage.setItem(engKey, $('#engine').value);
+  $('#engine').onchange = () => { localStorage.setItem(engKey, $('#engine').value); mssqlSetup(); };
+  // SQL Server runs in Docker: greyed "set up" until it's running; picking it sets everything up by itself
+  const mssqlLabel = ready => { const o = $('#engine').querySelector('option[value="mssql"]');
+    if (o) { o.textContent = 'SQL Server 2022' + (ready ? '' : ' · set up'); o.style.color = ready ? '' : 'var(--faint)'; } };
+  let mssqlPoll = 0;
+  cleanups.push(() => clearInterval(mssqlPoll));
+  async function mssqlSetup() {
+    clearInterval(mssqlPoll);
+    if ($('#engine').value !== 'mssql') {
+      if ($('#mssql-box')) { $('#out').innerHTML = '<div class="faint">Test results will appear here. Run with ⌘/Ctrl + Enter.</div>'; $('#run').disabled = false; }
+      return;
+    }
+    const draw = st => {  // the panel is built once; each poll only updates steps, bar and text, so nothing jumps
+      if (st.status === 'ready') {
+        mssqlLabel(true); $('#run').disabled = false;
+        if ($('#mssql-box')) {
+          $('#mssql-box').querySelectorAll('.ms-step').forEach(x => x.className = 'ms-step done');
+          $('#ms-bar').style.width = '100%'; $('#ms-now').textContent = 'SQL Server 2022 is running. Your T-SQL runs exactly as written.';
+          $('#mssql-box').classList.replace('warn', 'ok'); $('#ms-title').textContent = '✓ SQL Server is ready';
+        }
+        return true;
+      }
+      $('#run').disabled = true; mssqlLabel(false);
+      if (!$('#mssql-box')) {
+        showOut(true);
+        $('#out').innerHTML = `<div class="callout warn" id="mssql-box"><b id="ms-title">Setting up SQL Server</b>
+          <p class="dim">DataDojo runs a real SQL Server 2022 for you in Docker. The download happens once; after that it starts in seconds, and it stops when you quit DataDojo.</p>
+          <ol class="ms-steps">${['Start Docker', 'Download SQL Server (about 1.5 GB, only once)', 'Start SQL Server'].map(t =>
+            `<li class="ms-step"><span class="ms-dot"></span>${t}</li>`).join('')}</ol>
+          <div class="ms-track"><div id="ms-bar"></div></div>
+          <p class="dim" id="ms-now">&nbsp;</p><div id="ms-msg"></div></div>`;
+      }
+      const at = { 'checking Docker': 0, 'starting Docker': 0, 'downloading SQL Server': 1, 'starting SQL Server': 2 }[st.status];
+      const busy = at !== undefined, pct = st.progress || 0;
+      $('#mssql-box').querySelectorAll('.ms-step').forEach((x, i) => x.className = 'ms-step' + (busy && i < at ? ' done' : busy && i === at ? ' now' : ''));
+      $('#ms-bar').style.width = busy ? `${[8, 15 + 0.7 * pct, 90][at]}%` : '0%';
+      $('#ms-now').innerHTML = busy ? `<span class="spinner"></span>${at === 1 ? `Downloading SQL Server… ${pct}%` : at === 2 ? 'Starting SQL Server… a few seconds' : 'Starting Docker…'}` : '&nbsp;';
+      const msg = !st.docker ? `<p class="fail">Docker isn't installed. Install <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noreferrer">Docker Desktop</a>${navigator.platform.startsWith('Mac') ? ' (or run <code>brew install colima docker</code>)' : ''}, then click Check again.</p>`
+        : st.status === 'error' ? `<p class="fail">${esc(st.error || 'Something went wrong.')}</p>` : '';
+      const html = busy ? '' : msg + `<button class="primary" id="mssql-go">${st.docker ? 'Try again' : 'Check again'}</button>`;
+      if ($('#ms-msg').dataset.html !== html) { $('#ms-msg').innerHTML = $('#ms-msg').dataset.html = html; if ($('#mssql-go')) $('#mssql-go').onclick = mssqlSetup; }
+    };
+    let st = await api('/api/mssql');
+    if ($('#engine').value !== 'mssql' || draw(st)) return;
+    if (st.docker) st = await api('/api/setup/mssql', {});  // works by itself: no button to press when Docker is there
+    if (draw(st)) return;
+    mssqlPoll = setInterval(async () => {
+      const s = await api('/api/mssql');
+      if ($('#engine').value !== 'mssql') return clearInterval(mssqlPoll);
+      if (draw(s) || ['error', 'no docker'].includes(s.status)) clearInterval(mssqlPoll);
+    }, 1500);
+  }
   function sparkSetup(all) {  // desktop app: PySpark is downloaded the first time it's needed
     $('#run').disabled = true; $('#engine').innerHTML = '<option>PySpark not installed</option>';
     const draw = st => {
@@ -644,6 +699,18 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     inst.addAction({ id: 'datadojo.format', label: 'Format code', keybindings: [m.KeyMod.Shift | m.KeyMod.Alt | m.KeyCode.KeyF], run: formatCode });
     inst.onDidFocusEditorText(() => gz && gz.lookAt($('#editor-wrap')));
     inst.onDidBlurEditorText(() => gz && gz.lookAt('pointer'));
+    // live checks: red underline = error, yellow = warning (hover for the message). Shortly after typing stops; a reply
+    // for text that has changed since is dropped. DuckDB/SQLite answers come from the real engine, so engine changes re-check.
+    let lintTimer = 0;
+    const lint = () => { clearTimeout(lintTimer); lintTimer = setTimeout(async () => {
+      if (!inst) return;
+      const text = inst.getValue(), r = await api('/api/lint', { id, code: text, engine: $('#engine').value });
+      if (!inst || inst.getValue() !== text || !inst.getModel()) return;
+      m.editor.setModelMarkers(inst.getModel(), 'datadojo', (r.markers || []).map(x => ({ startLineNumber: x.line, startColumn: x.col,
+        endLineNumber: x.line, endColumn: x.endCol, message: x.message, severity: x.severity === 'error' ? m.MarkerSeverity.Error : m.MarkerSeverity.Warning })));
+    }, 400); };
+    inst.onDidChangeModelContent(lint); $('#engine').addEventListener('change', lint); lint();
+    cleanups.push(() => clearTimeout(lintTimer));
     cleanups.push(() => inst.dispose());
   });
   $('#fallback').onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runTests(); };
@@ -733,8 +800,26 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
   $('#say').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('#say').value); } };
 
   // run
-  async function runTests() {
+  async function runTests(force) {
+    if ($('#run').disabled) return;  // already running, or SQL Server is still being set up
     showOut(true);
+    if (force !== true) {  // red underlines first: running code the engine will reject only hides where the mistake is
+      $('#run').disabled = true;
+      const chk = await api('/api/lint', { id, code: code(), engine: $('#engine').value });
+      $('#run').disabled = false;
+      const errs = (chk.markers || []).filter(x => x.severity === 'error');
+      if (errs.length) {
+        const hints = (chk.markers || []).filter(x => x.severity !== 'error');
+        $('#out').innerHTML = `<div class="callout bad" id="fix-first"><b>Fix ${errs.length === 1 ? 'this error' : `these ${errs.length} errors`} first</b>
+          ${[...errs, ...hints].map((x, i) => `<p><a href="#" class="goto ${x.severity === 'error' ? 'fail' : 'dim'}" data-i="${i}">Line ${x.line}</a> <span class="${x.severity === 'error' ? 'fail' : 'dim'}">${esc(x.message)}</span></p>`).join('')}
+          <div class="ff-foot"><span class="dim">Your code hasn't run yet.</span><button id="run-anyway">${ic('play', 12)}Run anyway</button></div></div>`;
+        const all = [...errs, ...hints];
+        $('#out').querySelectorAll('.goto').forEach(a => a.onclick = e => { e.preventDefault(); const x = all[+a.dataset.i];
+          if (inst) { inst.setPosition({ lineNumber: x.line, column: x.col }); inst.revealLineInCenter(x.line); inst.focus(); } });
+        $('#run-anyway').onclick = () => runTests(true);
+        return;
+      }
+    }
     $('#run').disabled = true; $('#run').innerHTML = '<span class="spinner"></span>Running';
     status('watching…', 'thinking');
     $('#out').innerHTML = `<div class="dim"><span class="spinner"></span>Running${p.lang === 'pyspark' ? ' (Spark needs ~10s to start)' : ''}…</div>`;
@@ -750,7 +835,6 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     $('#out').innerHTML = `<div class="verdict ${last.passed ? 'pass' : 'fail'}">${last.passed ? `All ${n} tests passed` : last.requirement ? `All ${n} tests pass, but not with the technique this problem asks for` : `${n}/${total} tests passed`}</div>${testBar(last.results.map(t => t.passed))}`
       + (last.requirement ? `<p class="fail requirement">${esc(last.requirement)}</p>` : '')
       + `<div class="faint" style="margin:-4px 0 8px">ran on ${esc($('#engine').selectedOptions[0]?.textContent || last.engine)} · expected output from the default engine</div>`
-      + (last.translated ? `<details ${last.translated_by === 'ai' ? 'open' : ''}><summary>SQL as executed (translated to DuckDB${last.translated_by === 'ai' ? ` by ${esc(coach.name)}, because the automatic translator couldn't` : ''})</summary><pre>${esc(last.translated)}</pre></details>` : '')
       + (last.stdout ? `<details open><summary>stdout</summary><pre>${esc(last.stdout)}</pre></details>` : '')
       + last.results.map(t => `<details ${t.passed ? '' : 'open'}><summary class="${t.passed ? 'pass' : 'fail'}">Test ${t.test} ${t.passed ? 'passed' : 'failed'}</summary>
           ${t.error ? `<pre class="fail">${esc(t.error)}</pre>` : ''}
@@ -1257,8 +1341,8 @@ const DEMOS = [
     ['me', 'Why does my NOT IN return nothing?'],
     ['them', 'Look at orders.customer_id: one row is NULL. x NOT IN (…, NULL) is never true. What could you use instead?'],
     ['me', 'NOT EXISTS?'], ['them', 'Exactly! NOT EXISTS ignores that NULL. Run it and see.']] },
-  { tab: 'Any engine', coach: 'sql', path: 'sql/basics · SQL Server (T-SQL) → DuckDB', engines: ['DuckDB 2.0', 'PostgreSQL 14', 'SQLite 3.53', 'SQL Server (emulated)'],
-    code: 'SELECT TOP 5 name FROM customers ORDER BY spend DESC', translated: 'SELECT name FROM customers ORDER BY spend DESC LIMIT 5' },
+  { tab: 'Real engines', coach: 'sql', path: 'sql/basics · same query, four real engines', engines: ['DuckDB 2.0', 'SQLite 3.53', 'PostgreSQL 14', 'Spark SQL 3.5'],
+    code: 'SELECT name FROM customers ORDER BY spend DESC LIMIT 5' },
 ];
 function demoShell() {
   return `<div class="demo" id="demo"><div class="demo-tabs">${DEMOS.map((d, i) => `<button data-i="${i}">${d.tab}</button>`).join('')}</div>
@@ -1294,8 +1378,8 @@ function startDemo(root) {
     if (d.engines) {
       for (const e of d.engines.slice(1)) { await wait(650, t); $('#demo-eng', root).textContent = e; }
       setMood(face, 'thinking'); await wait(700, t);
-      out.innerHTML = `<div class="dim">SQL as executed (translated to DuckDB)</div><pre class="demo-code small">${hl(d.translated, 'sql')}</pre><div class="pass">✓ 3/3 tests passed</div>`;
-      setMood(face, 'happy'); $('.demo-say', root).textContent = 'Same answer key, any dialect. TOP 5 became LIMIT 5.';
+      out.innerHTML = `<div class="pass">✓ 3/3 tests passed on every engine</div>`;
+      setMood(face, 'happy'); $('.demo-say', root).textContent = 'One answer key, checked by each real engine. No translation, no surprises.';
       return wait(3000, t);
     }
     $('.demo-run', root).classList.add('go'); setMood(face, 'thinking');

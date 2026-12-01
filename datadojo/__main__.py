@@ -35,7 +35,8 @@ def main(argv=None):
     ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args(argv)
     from datadojo.paths import DATA_HOME
-    from datadojo.server import Handler
+    from datadojo.server import Handler, engines
+    threading.Thread(target=engines, daemon=True).start()  # find the engines now, so the picker is instant
     port = a.port or free_port(8517)
     url = f"http://127.0.0.1:{port}/"
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)  # loopback only: never reachable from the network
