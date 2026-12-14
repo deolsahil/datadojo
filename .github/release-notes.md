@@ -1,4 +1,21 @@
-## What's new in 0.3.8
+## What's new in 0.3.9
+
+**🧪 Try before you submit**
+- **Run** now tries your code on the example input and shows your output next to the expected one. Nothing is graded or saved, so try as often as you like.
+- **Submit** runs every test and records your attempt (what Run used to do). Shortcuts: ⌘/Ctrl + Enter runs, ⌘/Ctrl + Shift + Enter submits.
+- A new **Scratch** tab next to your solution: query the example tables freely (`SELECT * FROM orders`), poke at DataFrames in PySpark, or try any Python. Your scratch work is kept per problem.
+- **Run selection:** highlight part of your code and Run executes just that.
+- Your unsubmitted code is kept as a draft, so you can leave a problem and come back to it.
+
+**🤖 NVIDIA coaches**
+- Connect your coaches to **NVIDIA**'s hosted models (Nemotron, Kimi, Mistral and more) with an NVIDIA API key. The model list is always current.
+- Run **NVIDIA Nemotron 3.5 Lightning** on your own computer with Ollama: free, private, no key needed (about 19 GB; 32 GB of RAM recommended).
+
+**🛠️ Fixes**
+- **Connect a coach** now closes the coach popup and opens the setup page, even when the setup page is already behind it.
+- **SQL Server on Apple chips:** if Docker runs SQL Server under QEMU, where it always crashes, DataDojo now stops waiting at once and tells you how to turn on Rosetta in Rancher Desktop, Docker Desktop or Colima, instead of spinning for two minutes.
+
+## New in 0.3.8
 
 **🔴 A smarter editor**
 - Mistakes are underlined as you type: red for errors, yellow for warnings. Hover to see why. Your code is never run.

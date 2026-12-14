@@ -532,13 +532,13 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
       </div></section>
       <div class="gutter" id="g1" title="Drag to resize · double-click to reset"></div>
       <section class="col"><div class="col-h"># Editor</div>
-        <div class="toolbar"><select id="engine" title="Engine / version"></select><span class="sp"></span>
+        <div class="toolbar"><div class="ed-tabs" role="tablist"><button class="on" data-t="sol" role="tab">Solution</button><button data-t="scratch" role="tab" title="Try any code on the example tables. Never graded.">Scratch</button></div><select id="engine" title="Engine / version"></select><span class="sp"></span>
           <button class="ghost" id="fs-dn">A-</button><span class="faint" id="fs">${fontSize}</span><button class="ghost" id="fs-up">A+</button>
-          <button id="fmt" title="Format code (Shift + Alt + F)" aria-label="Format code">${ic('format', 14)}</button><button id="reset">Reset</button><button id="sol">Solution</button><button class="primary" id="run" title="Run tests (⌘/Ctrl + Enter)">${ic('play', 13)}Run</button></div>
+          <button id="fmt" title="Format code (Shift + Alt + F)" aria-label="Format code">${ic('format', 14)}</button><button id="reset">Reset</button><button id="sol">Solution</button><button id="run" title="Try it on the example input, not graded (⌘/Ctrl + Enter). Select some code to run just that.">${ic('play', 13)}Run</button><button class="primary" id="submit" title="Run every test (⌘/Ctrl + Shift + Enter)">Submit</button></div>
         <div id="editor-wrap"><div id="editor"></div><textarea id="fallback" spellcheck="false"></textarea></div>
         <div class="gutter h" id="g-out" title="Drag to resize · double-click to reset"></div>
         <div id="out-box"><div class="col-h out-h"># Results<button class="out-x" id="out-x" title="Close results (Run opens them again)" aria-label="Close results">${ic('x', 14)}</button></div>
-          <div id="out"><div class="faint">Test results will appear here. Run with ⌘/Ctrl + Enter.</div></div></div>
+          <div id="out"><div class="faint">Run (⌘/Ctrl + Enter) tries the example input. Submit (⌘/Ctrl + Shift + Enter) runs every test.</div></div></div>
       </section>
       <div class="gutter" id="g2" title="Drag to resize · double-click to reset"></div>
       <section class="col">
@@ -621,12 +621,12 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
   async function mssqlSetup() {
     clearInterval(mssqlPoll);
     if ($('#engine').value !== 'mssql') {
-      if ($('#mssql-box')) { $('#out').innerHTML = '<div class="faint">Test results will appear here. Run with ⌘/Ctrl + Enter.</div>'; $('#run').disabled = false; }
+      if ($('#mssql-box')) { $('#out').innerHTML = '<div class="faint">Run (⌘/Ctrl + Enter) tries the example input. Submit (⌘/Ctrl + Shift + Enter) runs every test.</div>'; lock(false); }
       return;
     }
     const draw = st => {  // the panel is built once; each poll only updates steps, bar and text, so nothing jumps
       if (st.status === 'ready') {
-        mssqlLabel(true); $('#run').disabled = false;
+        mssqlLabel(true); lock(false);
         if ($('#mssql-box')) {
           $('#mssql-box').querySelectorAll('.ms-step').forEach(x => x.className = 'ms-step done');
           $('#ms-bar').style.width = '100%'; $('#ms-now').textContent = 'SQL Server 2022 is running. Your T-SQL runs exactly as written.';
@@ -634,7 +634,7 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
         }
         return true;
       }
-      $('#run').disabled = true; mssqlLabel(false);
+      lock(true); mssqlLabel(false);
       if (!$('#mssql-box')) {
         showOut(true);
         $('#out').innerHTML = `<div class="callout warn" id="mssql-box"><b id="ms-title">Setting up SQL Server</b>
@@ -665,7 +665,7 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     }, 1500);
   }
   function sparkSetup(all) {  // desktop app: PySpark is downloaded the first time it's needed
-    $('#run').disabled = true; $('#engine').innerHTML = '<option>PySpark not installed</option>';
+    lock(true); $('#engine').innerHTML = '<option>PySpark not installed</option>';
     const draw = st => {
       $('#out').innerHTML = `<div class="callout warn"><b>One-time download: PySpark</b>
         <p class="dim">PySpark problems need Spark (about 350 MB). It's installed into your DataDojo folder and only once.</p>
@@ -681,21 +681,49 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     if (!['idle', 'error', 'done'].includes(all.spark_install.status)) poll();
   }
 
-  // editor
-  const code = () => inst ? inst.getValue() : $('#fallback').value;
-  const setCode = v => inst ? inst.setValue(v) : ($('#fallback').value = v);
-  $('#fallback').value = (review || round ? p.starter : p.last_code || p.starter) || '';
+  // editor: the Solution tab (graded by Submit) and a Scratch tab (Run only, any code on the example tables)
+  const first = Object.keys(p.sample.tables || {})[0], scratchKey = 'scratch:' + id;
+  const scratchStart = p.lang === 'sql' ? `-- Scratch: query the example tables freely. Nothing here is graded.\nSELECT * FROM ${first};\n`
+    : p.lang === 'pyspark' ? `# Scratch: spark and the example tables (${Object.keys(p.sample.tables).join(', ')}) are ready as DataFrames.\n# Nothing here is graded. Use .show(), print(), or put a DataFrame in \`result\` to see it as a table.\n${first}.show()\n`
+    : `# Scratch: run any Python here. Nothing is graded.\n# Paste your function and call it with print(), or put a value in \`result\`.\n`;
+  let tab = 'sol', models = null;
+  const texts = { sol: '', scratch: localStorage.getItem(scratchKey) ?? scratchStart };  // fallback textarea: the hidden tab's text
+  const editorText = () => inst ? inst.getValue() : $('#fallback').value;
+  const selected = () => (inst ? inst.getModel().getValueInRange(inst.getSelection())  // highlighted text, '' when none
+    : $('#fallback').value.slice($('#fallback').selectionStart, $('#fallback').selectionEnd)).trim();
+  const runLabel = () => `${ic('play', 13)}${selected() ? 'Run selection' : 'Run'}`;
+  const code = () => inst ? models.sol.getValue() : tab === 'sol' ? $('#fallback').value : texts.sol;  // always the solution
+  const setCode = v => inst ? models.sol.setValue(v) : tab === 'sol' ? ($('#fallback').value = v) : (texts.sol = v);
+  const keepScratch = () => localStorage.setItem(scratchKey, inst ? models.scratch.getValue() : tab === 'scratch' ? $('#fallback').value : texts.scratch);
+  const showTab = t => {
+    if (t === tab) return;
+    if (inst) inst.setModel(models[t]); else { texts[tab] = $('#fallback').value; $('#fallback').value = texts[t]; }
+    tab = t; document.querySelectorAll('.ed-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    inst && inst.focus();
+  };
+  document.querySelectorAll('.ed-tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+  function lock(on) { ['#run', '#submit'].forEach(s => $(s) && ($(s).disabled = on)); }  // hoisted: setup panels above use it
+  // Run doesn't save an attempt, so keep the solution as a draft here (Submit still records it)
+  const draftKey = 'draft:' + id, keepDraft = () => !review && !round && localStorage.setItem(draftKey, code());
+  $('#fallback').value = (review || round ? p.starter : localStorage.getItem(draftKey) ?? p.last_code ?? p.starter) || '';
   monacoReady.then(m => {
     if (!m || !document.body.contains($('#editor'))) {
       $('#editor').style.display = 'none'; $('#fallback').style.display = 'block'; return;
     }
-    inst = m.editor.create($('#editor'), { value: $('#fallback').value, language: p.lang === 'sql' ? 'sql' : 'python', theme: 'dojo',
+        // our own models: one the editor made itself is disposed by Monaco as soon as we switch to the other tab
+    const lang = p.lang === 'sql' ? 'sql' : 'python';
+    models = { sol: m.editor.createModel(tab === 'sol' ? $('#fallback').value : texts.sol, lang),
+      scratch: m.editor.createModel(tab === 'scratch' ? $('#fallback').value : texts.scratch, lang) };
+    inst = m.editor.create($('#editor'), { model: models[tab], theme: 'dojo',
       fontSize, fontFamily: getComputedStyle(document.body).getPropertyValue('--font-code'), minimap: { enabled: false }, automaticLayout: true,
       scrollBeyondLastLine: false, tabSize: 4, padding: { top: 10 }, smoothScrolling: true, cursorSmoothCaretAnimation: 'on',
       // slim scrollbars without the track box or the right-hand overview strip, matching the rest of the app
       scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8, useShadows: false }, overviewRulerLanes: 0,
       overviewRulerBorder: false, hideCursorInOverviewRuler: true });
-    inst.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.Enter, runTests);
+    models.scratch.onDidChangeContent(keepScratch);
+    inst.onDidChangeCursorSelection(() => { if (!$('#run').disabled) $('#run').innerHTML = runLabel(); }); models.sol.onDidChangeContent(keepDraft);
+    inst.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.Enter, () => tryRun());
+    inst.addCommand(m.KeyMod.CtrlCmd | m.KeyMod.Shift | m.KeyCode.Enter, () => runTests());
     inst.addAction({ id: 'datadojo.format', label: 'Format code', keybindings: [m.KeyMod.Shift | m.KeyMod.Alt | m.KeyCode.KeyF], run: formatCode });
     inst.onDidFocusEditorText(() => gz && gz.lookAt($('#editor-wrap')));
     inst.onDidBlurEditorText(() => gz && gz.lookAt('pointer'));
@@ -703,22 +731,26 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     // for text that has changed since is dropped. DuckDB/SQLite answers come from the real engine, so engine changes re-check.
     let lintTimer = 0;
     const lint = () => { clearTimeout(lintTimer); lintTimer = setTimeout(async () => {
-      if (!inst) return;
+      if (!inst || tab === 'scratch') return;  // scratch is free-form: no "where's result" nags
       const text = inst.getValue(), r = await api('/api/lint', { id, code: text, engine: $('#engine').value });
-      if (!inst || inst.getValue() !== text || !inst.getModel()) return;
+      if (!inst || tab === 'scratch' || inst.getValue() !== text || !inst.getModel()) return;
       m.editor.setModelMarkers(inst.getModel(), 'datadojo', (r.markers || []).map(x => ({ startLineNumber: x.line, startColumn: x.col,
         endLineNumber: x.line, endColumn: x.endCol, message: x.message, severity: x.severity === 'error' ? m.MarkerSeverity.Error : m.MarkerSeverity.Warning })));
     }, 400); };
-    inst.onDidChangeModelContent(lint); $('#engine').addEventListener('change', lint); lint();
+    inst.onDidChangeModelContent(lint); inst.onDidChangeModel(lint); $('#engine').addEventListener('change', lint); lint();
     cleanups.push(() => clearTimeout(lintTimer));
-    cleanups.push(() => inst.dispose());
+    cleanups.push(() => { inst.dispose(); models.sol.dispose(); models.scratch.dispose(); });
   });
-  $('#fallback').onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runTests(); };
+  $('#fallback').onkeydown = e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') e.shiftKey ? runTests() : tryRun(); };
+  ['select', 'keyup', 'mouseup'].forEach(ev => $('#fallback').addEventListener(ev, () => { if (!$('#run').disabled) $('#run').innerHTML = runLabel(); }));
+  $('#fallback').oninput = () => tab === 'scratch' ? keepScratch() : keepDraft();
   const setFont = n => { fontSize = Math.max(10, Math.min(22, n)); localStorage.setItem('fontSize', fontSize);
     $('#fs').textContent = fontSize; inst && inst.updateOptions({ fontSize }); };
   $('#fs-dn').onclick = () => setFont(fontSize - 1);
   $('#fs-up').onclick = () => setFont(fontSize + 1);
-  $('#reset').onclick = async () => await ask('Replace your code with the starter?', { ok: 'Replace', seed: coach.seed, mood: 'unsure' }) && setCode(p.starter || '');
+  $('#reset').onclick = async () => tab === 'scratch'
+    ? await ask('Clear the scratch tab?', { ok: 'Clear', seed: coach.seed, mood: 'unsure' }) && (inst ? models.scratch.setValue(scratchStart) : ($('#fallback').value = scratchStart, keepScratch()))
+    : await ask('Replace your code with the starter?', { ok: 'Replace', seed: coach.seed, mood: 'unsure' }) && setCode(p.starter || '');
   let sawSolution = false;
   $('#sol').onclick = async () => {
     react('shy', 2500);
@@ -800,13 +832,37 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
   $('#say').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('#say').value); } };
 
   // run
+  // Run: the example input only, nothing graded or saved. On the Scratch tab it runs whatever is there.
+  async function tryRun() {
+    if ($('#run').disabled) return;
+    showOut(true);
+    const sel = selected(), scratch = tab === 'scratch' || !!sel;  // a selection runs on its own, like scratch: output only
+    lock(true); $('#run').innerHTML = '<span class="spinner"></span>Running';
+    $('#out').innerHTML = `<div class="dim"><span class="spinner"></span>Running on the example input${p.lang === 'pyspark' ? ' (Spark needs ~10s to start)' : ''}…</div>`;
+    const r = await api('/api/try', { id, code: sel || editorText(), engine: $('#engine').value, scratch });
+    lock(false); $('#run').innerHTML = runLabel();
+    if (r.error === 'not found') r.error = 'Run needs a restart of DataDojo: the running app is older than this page. Quit it and start it again.';
+    if (r.error) return void ($('#out').innerHTML = `<div class="verdict fail">Error</div><pre class="fail">${esc(r.error)}</pre>`);
+    const t = r.results[0], empty = !t.error && t.got == null && !r.stdout;
+    $('#out').innerHTML = (scratch ? `<div class="verdict">${sel ? 'Selection run' : 'Scratch run'}</div>`
+        : t.passed ? `<div class="verdict pass">Matches the expected output</div>` : `<div class="verdict fail">Doesn't match the expected output yet</div>`)
+      + `<div class="faint" style="margin:-4px 0 8px">example input only · not graded · Submit runs all ${p.tests} tests</div>`
+      + (r.stdout ? `<details open><summary>stdout</summary><pre>${esc(r.stdout)}</pre></details>` : '')
+      + (t.error ? `<pre class="fail">${esc(t.error)}</pre>` : '')
+      + (t.got != null ? `<div class="lbl">${scratch ? 'Output' : 'Your output'}</div>${value(t.got, t.got_columns)}` : '')
+      + ('expected' in t ? `<div class="lbl">Expected</div>${value(t.expected, t.expected_columns)}` : '')
+      + (empty ? `<div class="faint">Nothing to show. Print something, or put a value in <code>result</code>.</div>` : '');
+  }
+  $('#run').onclick = () => tryRun();
+
   async function runTests(force) {
-    if ($('#run').disabled) return;  // already running, or SQL Server is still being set up
+    if ($('#submit').disabled) return;  // already running, or SQL Server is still being set up
+    showTab('sol');  // Submit always grades the solution tab
     showOut(true);
     if (force !== true) {  // red underlines first: running code the engine will reject only hides where the mistake is
-      $('#run').disabled = true;
+      lock(true);
       const chk = await api('/api/lint', { id, code: code(), engine: $('#engine').value });
-      $('#run').disabled = false;
+      lock(false);
       const errs = (chk.markers || []).filter(x => x.severity === 'error');
       if (errs.length) {
         const hints = (chk.markers || []).filter(x => x.severity !== 'error');
@@ -820,11 +876,11 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
         return;
       }
     }
-    $('#run').disabled = true; $('#run').innerHTML = '<span class="spinner"></span>Running';
+    lock(true); $('#submit').innerHTML = '<span class="spinner"></span>Running';
     status('watching…', 'thinking');
     $('#out').innerHTML = `<div class="dim"><span class="spinner"></span>Running${p.lang === 'pyspark' ? ' (Spark needs ~10s to start)' : ''}…</div>`;
     last = await api('/api/run', { id, code: code(), engine: $('#engine').value });
-    $('#run').disabled = false; $('#run').innerHTML = `${ic('play', 13)}Run`;
+    lock(false); $('#submit').textContent = 'Submit';
     status('listening');
     if (last.error) {
       $('#out').innerHTML = `<div class="verdict fail">Error</div><pre class="fail">${esc(last.error)}</pre>`;
@@ -855,7 +911,7 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
             : `None passing yet, and that's okay. Look at the first failing test and check the shape of your output.`, n ? 'unsure' : 'sad', true);
     }
   }
-  $('#run').onclick = runTests;
+  $('#submit').onclick = () => runTests();
 
   // ---- mock coding round: timer, efficiency check against the reference, graded follow-up, report ----
   function saveRound() { if (round) sessionStorage.setItem('round:' + id, JSON.stringify(round)); }
@@ -920,12 +976,12 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     if (round.phase === 'followup') $('#round-next').hidden = false;
   }
   async function formatCode() {  // one undoable edit, so Ctrl/Cmd+Z brings the old layout back
-    const r = await api('/api/format', { id, code: code(), engine: $('#engine').value });
+    const r = await api('/api/format', { id, code: editorText(), engine: $('#engine').value });
     if (r.error === 'not found') return say("Formatting needs a restart of DataDojo: the running app is older than this page.", 'unsure', true);
     if (r.error) return say(r.error, 'unsure', true);
-    if (r.code === code()) return;
+    if (r.code === editorText()) return;
     if (inst) { inst.pushUndoStop(); inst.executeEdits('format', [{ range: inst.getModel().getFullModelRange(), text: r.code }]); inst.pushUndoStop(); }
-    else setCode(r.code);
+    else $('#fallback').value = r.code;
   }
   $('#fmt').onclick = formatCode;
 
@@ -1663,7 +1719,7 @@ async function gamePlay(gid) {
 }
 
 // ---------- first-run setup ("sign in" for the coaches' brain) ----------
-const coachLabel = s => s.provider === 'ollama' ? `Local · ${s.model}` : `${({ anthropic: 'Claude', openai: 'OpenAI', gemini: 'Gemini' })[s.provider]} · ${s.model}`;
+const coachLabel = s => s.provider === 'ollama' ? `Local · ${s.model}` : `${({ anthropic: 'Claude', openai: 'OpenAI', gemini: 'Gemini', nvidia: 'NVIDIA' })[s.provider]} · ${s.model}`;
 // "Your coach": what powers the coaches now, a live check, change model, switch to another connected brain, sign out
 async function coachSummary() {
   const d = await api('/api/coach/connections'), b = d.brain, cur = d.list.find(c => c.id === d.current);
@@ -1740,9 +1796,9 @@ async function setupPage(start = 0) {  // start 1: straight to "what powers your
         <p class="dim">Your coaches give hints, review code and quiz you. Pick the brain behind them. You can switch later.</p>
         <div class="su-paths">
           <button class="su-path" data-p="api">${blob(CAST.sensei.seed, { size: 54, mood: 'love' })}<b>Use my API key</b><span class="tag easy">Sharpest</span>
-            <small>Claude, OpenAI or Gemini. Your key is saved only on this computer and sent only to that provider.</small></button>
+            <small>Claude, OpenAI, Gemini or NVIDIA. Your key is saved only on this computer and sent only to that provider.</small></button>
           <button class="su-path" data-p="local">${blob(CAST.python.seed, { size: 54, mood: 'happy' })}<b>Run locally with Ollama</b><span class="tag">Free · private</span>
-            <small>Runs the open Gemma model on your own machine. No account, nothing leaves your laptop.</small></button>
+            <small>Runs Google's Gemma or NVIDIA's Nemotron on your own machine. No account, nothing leaves your laptop.</small></button>
         </div>`);
       document.querySelectorAll('.su-path').forEach(b => b.onclick = () => { path = b.dataset.p; step = 2; render(); });
     }
@@ -1759,11 +1815,11 @@ async function setupPage(start = 0) {  // start 1: straight to "what powers your
       const p = P[provider];
       $('#app').innerHTML = shell(`<div class="kicker dot">Connect your account</div><h2>Connect ${esc(p.title)}</h2>
         <div class="chips su-prov">${Object.entries(P).map(([id, v]) => `<button data-v="${id}" class="${id === provider ? 'on' : ''}">${esc(v.title)}${id === 'anthropic' ? ' · recommended' : ''}</button>`).join('')}</div>
-        <div class="su-signin">
+        ${SSO[provider] ? `<div class="su-signin">
           ${provider === 'gemini' ? `<input class="field" id="su-proj" placeholder="Your Google Cloud project ID (optional if gcloud has one set)" value="${esc(st.settings.gcp_project || '')}" spellcheck="false">` : ''}
           <button class="primary" id="su-sso">${SSO[provider].btn}</button>
           <div class="faint" id="su-sso-msg">${st.settings.provider === provider && st.settings.auth === 'signin' ? '✓ Signed in. ' : ''}${SSO[provider].note}</div></div>
-        <div class="su-or"><span>or paste an API key</span></div>
+        <div class="su-or"><span>or paste an API key</span></div>` : ''}
         <ol class="su-how"><li>Open <a href="${p.key_url}" target="_blank" rel="noreferrer">${esc(new URL(p.key_url).hostname)}</a> and sign in.</li>
           <li>Create a new API key and copy it.</li><li>Paste it below. It's stored in your DataDojo folder (readable only by you) and never shown again.</li></ol>
         <label>API key</label><div class="su-key"><input class="field" id="su-key" type="password" placeholder="${esc(p.key_hint)}" autocomplete="off" spellcheck="false">
@@ -1786,7 +1842,7 @@ async function setupPage(start = 0) {  // start 1: straight to "what powers your
       };
       let typing; $('#su-key').oninput = () => { clearTimeout(typing); typing = setTimeout(loadModels, 500); };  // list updates as soon as a key is pasted
       loadModels();
-      $('#su-sso').onclick = async () => {  // browser sign-in instead of a key
+      if ($('#su-sso')) $('#su-sso').onclick = async () => {  // browser sign-in instead of a key
         const msg = t => $('#su-sso-msg') && ($('#su-sso-msg').innerHTML = t), how = SSO[provider];
         let a = await api('/api/setup/signin', { provider, project: $('#su-proj')?.value.trim() || null });
         if (a.error) return msg(`<span class="fail">✗ ${esc(a.error)}</span>`);
@@ -2252,7 +2308,10 @@ function ask(text, { ok = 'OK', cancel = 'Cancel', seed, mood = 'shy' } = {}) {
 // "Coach setup" links: once set up, "Your coach" opens as a popup over the current page, like every other card
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href="#/setup"]');
-  if (a && setupKnown) { e.preventDefault(); coachSummary(); }
+  if (a && setupKnown) { e.preventDefault(); coachSummary(); return; }
+  // a popup link to the page already open (Connect a coach on the setup page): no hashchange fires, so re-route by hand
+  const same = e.target.closest('#modal a[href^="#/"]');
+  if (same && same.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
 });
 $('#modal-x').onclick = closeModal;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });

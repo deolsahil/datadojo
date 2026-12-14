@@ -372,6 +372,19 @@ def _mssql_up(env, wait=0):
             time.sleep(1)
 
 
+def _mssql_crashed():
+    """Why the container died, in words the learner can act on; None while it's still running."""
+    if _docker("inspect", "-f", "{{.State.Running}}", MSSQL_NAME, timeout=15).stdout.strip() == "true":
+        return None
+    logs = _docker("logs", "--tail", "20", MSSQL_NAME, timeout=15)
+    if "qemu" in logs.stdout + logs.stderr:  # Apple chip, Intel-only image run by QEMU: SQL Server always crashes there
+        return ("SQL Server crashed: Docker is running it with QEMU emulation, which SQL Server doesn't support on Apple "
+                "chips. Turn on Rosetta, then try again. Rancher Desktop: Preferences > Virtual Machine > Emulation > VZ, "
+                "tick \"Enable Rosetta support\". Docker Desktop: Settings > General > \"Use Rosetta for x86_64/amd64 "
+                "emulation\". Colima: colima start --vm-type vz --vz-rosetta.")
+    return "SQL Server stopped while starting: " + (logs.stdout + logs.stderr).strip()[-300:]
+
+
 def _start_docker():
     """Start Docker if it's installed but not running: Colima (the profile Docker points at) or Docker Desktop."""
     if _docker("info", timeout=20).returncode == 0:
@@ -447,9 +460,14 @@ def start_mssql():
                 r = state
             if r.returncode:
                 raise RuntimeError("Couldn't start the SQL Server container: " + r.stderr.strip()[-300:])
-            env = _mssql_env()
-            if not env or not _mssql_up(env, wait=120):
-                raise RuntimeError("SQL Server started but isn't accepting logins. Docker needs at least 2 GB of memory for it.")
+            env, end = _mssql_env(), time.time() + 120
+            while not (env and _mssql_up(env, wait=5)):  # stop waiting as soon as the container dies
+                if why := _mssql_crashed():
+                    _docker("rm", "-f", MSSQL_NAME, timeout=30)  # recreate it next time, under the fixed emulation
+                    raise RuntimeError(why)
+                if time.time() > end:
+                    raise RuntimeError("SQL Server started but isn't accepting logins. Docker needs at least 2 GB of memory for it.")
+                env = env or _mssql_env()
             atexit.register(lambda: _docker("stop", "-t", "5", MSSQL_NAME, timeout=30))  # free its memory when DataDojo quits
             mssql_state.update(status="ready", error=None)
             return env
@@ -474,7 +492,7 @@ def _try(fn):
         pass  # the message is in mssql_state
 
 
-def execute(p, code, engine, map=False, scale=False):
+def execute(p, code, engine, map=False, scale=False, scratch=False):
     """Run code over all tests of p with the given engine; returns runner output or {"error"}."""
     lang = p["lang"]
     # Each engine owns its Spark: drop an inherited SPARK_HOME/PYSPARK_* (e.g. a local Spark install),
@@ -506,7 +524,7 @@ def execute(p, code, engine, map=False, scale=False):
     # ponytail: fresh process + timeout only, no memory cap/sandbox; fine for your own code on your own machine
     with tempfile.TemporaryDirectory() as tmp:
         req, res = Path(tmp) / "request.json", Path(tmp) / "result.json"
-        req.write_text(json.dumps({"problem": p, "code": code, "engine": engine, "map": map, "scale": scale}), encoding="utf-8")
+        req.write_text(json.dumps({"problem": p, "code": code, "engine": engine, "map": map, "scale": scale, "scratch": scratch}), encoding="utf-8")
         # a frozen desktop build has no python to call: it re-runs itself in runner mode
         cmd = ([sys.executable, "--runner"] if python == sys.executable and getattr(sys, "frozen", False)
                else [python, "-I", str(ROOT / "runner.py")])
@@ -1005,7 +1023,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(llm.list_models(provider, key))
         if self.path == "/api/setup/signin":  # sign in with a Claude, ChatGPT or Google account instead of a key
             provider = body.get("provider")
-            if provider not in llm.PROVIDERS:
+            if provider not in llm.signins:  # NVIDIA: API key only
                 return self.send_json({"error": "unknown provider"}, 400)
             res = llm.start_signin(provider, body.get("project"), f"http://127.0.0.1:{self.server.server_address[1]}/auth/callback",
                                    install=bool(body.get("install")))
@@ -1136,6 +1154,16 @@ class Handler(SimpleHTTPRequestHandler):
                 con.execute("INSERT INTO submissions (problem, passed, code, engine) VALUES (?,?,?,?)",
                             (p["id"], correct, f"choice: {pick}", "choice"))
             return self.send_json({"correct": correct, "answer": p["answer"], "explain": p["explain"]})
+        if self.path == "/api/try":  # Run: the example input only; nothing graded, nothing saved as an attempt
+            one = p | {"tests": p["tests"][:1]}
+            if not body.get("scratch"):
+                return self.send_json(run(one, body["code"], body.get("engine")))
+            res = execute(one, body["code"], body.get("engine") or default_engine(p["lang"]), scratch=True)  # the Scratch tab
+            if "error" in res:
+                return self.send_json(res)
+            o = res["outputs"][0]
+            return self.send_json({"results": [{"error": o["error"]} if "error" in o else {"got": clip(o["value"]), "got_columns": o.get("columns")}],
+                                   "stdout": res.get("stdout", "")})
         if self.path == "/api/run":
             res = run(p, body["code"], body.get("engine"))
             passed = bool(res.get("results")) and all(t["passed"] for t in res["results"])

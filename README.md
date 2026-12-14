@@ -6,7 +6,7 @@ DataDojo runs entirely on your own computer: 264 coding problems (SQL, Python, P
 for Data Engineer, AI Engineer, ML Engineer and Data Analyst roles that you can answer out loud, a System Design
 course (data systems and production AI, 40 lessons and case studies), brain games, streaks and a heatmap.
 Coaches (Sensei, Duck, Pip and Sparky) give hints instead of answers, powered by your own API key or account sign-in
-(Claude, OpenAI or Gemini) or a free local model through Ollama.
+(Claude, OpenAI, Gemini or NVIDIA) or a free local model through Ollama (Gemma or NVIDIA Nemotron).
 
 ## Download
 

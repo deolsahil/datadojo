@@ -858,6 +858,19 @@ def run_one(p, code, test, engine):
     raise ValueError(f"unknown lang {lang}")
 
 
+def scratch_one(p, code, test, engine):
+    """The Scratch tab: any code against the example input, never graded. SQL returns its rows; Python and PySpark
+    show what they print, plus `result` when they set it (a DataFrame shows as a table)."""
+    if p["lang"] == "sql":
+        return run_one(p, code, test, engine)
+    ns = {"spark": spark(), **{n: spark_df(t) for n, t in test["tables"].items()}} if p["lang"] == "pyspark" else {}
+    exec(code, ns)
+    r = ns.get("result")
+    if hasattr(r, "collect"):
+        return [norm(list(x)) for x in r.collect()], r.columns
+    return (norm(r), None) if "result" in ns else (None, None)
+
+
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) < 2:
@@ -883,7 +896,7 @@ def main(argv=None):
     for test in p["tests"]:
         try:
             with contextlib.redirect_stdout(out):
-                value, cols = run_one(p, code, test, engine)
+                value, cols = (scratch_one if req.get("scratch") else run_one)(p, code, test, engine)
                 outputs.append({"value": value, "columns": cols})
         except Exception as e:
             tb = traceback.extract_tb(e.__traceback__)

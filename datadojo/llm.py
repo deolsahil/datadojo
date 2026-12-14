@@ -17,6 +17,8 @@ LOCAL_MODELS = [  # local model sizes offered in setup
      "desc": "The best mix of quality and speed for most machines. DataDojo's default.", "recommended": True},
     {"id": "gemma2:27b", "title": "Best quality", "size": "~16 GB download · 32 GB RAM recommended",
      "desc": "The sharpest local feedback, but needs a powerful machine and plenty of free disk."},
+    {"id": "nemotron-3.5-lightning:30b", "title": "NVIDIA Nemotron", "size": "~19 GB download · 32 GB RAM recommended",
+     "desc": "NVIDIA's open Nemotron 3.5 Lightning. Only 3B of its 30B parameters work per word, so it's quick for its size."},
 ]
 PROVIDERS = {
     "anthropic": {"title": "Claude (Anthropic)", "key_hint": "sk-ant-…", "key_url": "https://console.anthropic.com/settings/keys",
@@ -27,6 +29,9 @@ PROVIDERS = {
                "models": ["gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-sol", "gpt-6-luna", "gpt-6-rosalind"]},
     "gemini": {"title": "Gemini (Google)", "key_hint": "AIza…", "key_url": "https://aistudio.google.com/app/apikey",
                "models": ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-pro-preview"]},
+    "nvidia": {"title": "NVIDIA", "key_hint": "nvapi-…", "key_url": "https://build.nvidia.com/settings/api-keys",
+               "models": ["nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-lightning-30b-a3b", "moonshotai/kimi-k3.1-pro",
+                          "mistralai/mistral-large-4-1t-a52b", "z-ai/glm-5.3-flash"]},
 }  # built-in lists until a key or sign-in lists the live ones; providers only list live models, so retired ones vanish
 DEFAULTS = {"provider": "ollama", "model": "gemma2:9b", "api_key": "", "setup_done": False}
 _lock = threading.Lock()
@@ -75,12 +80,16 @@ def _anthropic(s, system, messages, json_mode=False):  # Claude follows "reply w
     return "".join(b.text for b in resp.content if b.type == "text")
 
 
+NVIDIA = "https://integrate.api.nvidia.com/v1"  # NVIDIA's hosted models speak the OpenAI chat API
+
+
 def _openai(s, system, messages, json_mode=False):
     if s.get("auth") == "signin":
         return _openai_plan(s, system, messages, json_mode)
-    r = _http("https://api.openai.com/v1/chat/completions",
+    nv = s["provider"] == "nvidia"  # not every NVIDIA model takes response_format; the prompt already asks for JSON
+    r = _http(f"{NVIDIA if nv else 'https://api.openai.com/v1'}/chat/completions",
               {"model": s["model"], "messages": [{"role": "system", "content": system}] + messages}
-              | ({"response_format": {"type": "json_object"}} if json_mode else {}),
+              | ({"response_format": {"type": "json_object"}} if json_mode and not nv else {}),
               {"Authorization": f"Bearer {s['api_key']}"})
     return r["choices"][0]["message"]["content"]
 
@@ -112,7 +121,7 @@ def chat(system, messages, strict=False, json_mode=False):
             raise RuntimeError("coaching is off")
         return OFF_MSG
     messages = [m for m in messages[-12:] if m.get("content")]
-    fn = {"anthropic": _anthropic, "openai": _openai, "gemini": _gemini}.get(s["provider"], _ollama)
+    fn = {"anthropic": _anthropic, "openai": _openai, "gemini": _gemini, "nvidia": _openai}.get(s["provider"], _ollama)
     try:
         try:
             return fn(s, system, messages, json_mode)
@@ -151,7 +160,7 @@ OFF_MSG = ("Coaching isn't turned on yet, so I can't give hints or reviews. You 
 # anthropic:key, gemini:signin (Google Cloud via gcloud), gemini:key, ollama:local
 LABELS = {"openai:signin": "ChatGPT plan", "openai:key": "OpenAI API key", "anthropic:signin": "Claude account",
           "anthropic:key": "Anthropic API key", "gemini:signin": "Google Cloud", "gemini:key": "Gemini API key",
-          "ollama:local": "On this computer (Ollama)"}
+          "nvidia:key": "NVIDIA API key", "ollama:local": "On this computer (Ollama)"}
 
 
 def conn_id(provider, auth):
@@ -267,6 +276,9 @@ def test(provider, model, api_key):
             _http(f"https://api.openai.com/v1/models/{model}", headers={"Authorization": f"Bearer {api_key}"}, timeout=20)
         elif provider == "gemini":
             _http(f"https://generativelanguage.googleapis.com/v1beta/models/{model}", headers={"x-goog-api-key": api_key}, timeout=20)
+        elif provider == "nvidia":  # its model list is public, so only a tiny reply proves the key
+            _http(f"{NVIDIA}/chat/completions", {"model": model, "max_tokens": 1, "messages": [{"role": "user", "content": "hi"}]},
+                  {"Authorization": f"Bearer {api_key}"}, timeout=60)
         elif model not in ollama_status()["models"]:
             return f"{model} isn't downloaded in Ollama yet."
         return None
@@ -340,7 +352,7 @@ def list_models(provider, api_key):
     signed_in = not api_key and (s.get("provider") == provider and s.get("auth") == "signin"  # saved, or just signed in
                                  or provider == "openai" and bool((s.get("openai_oauth") or {}).get("access_token"))
                                  or provider == "gemini" and signins["gemini"]["status"] == "done")
-    if not api_key and provider != "anthropic" and not signed_in:  # Claude can also list through an `ant auth login` profile
+    if not api_key and provider not in ("anthropic", "nvidia") and not signed_in:  # NVIDIA's list is public  # Claude can also list through an `ant auth login` profile
         return fallback
     try:
         if signed_in and provider == "openai":  # the models this ChatGPT plan may use
@@ -359,6 +371,10 @@ def list_models(provider, api_key):
             data = _http("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {api_key}"}, timeout=20)["data"]
             ids = [m["id"] for m in sorted(data, key=lambda m: m.get("created", 0), reverse=True)
                    if re.match(r"(gpt-|o\d|chatgpt-)", m["id"]) and not _SKIP.search(m["id"])]
+        elif provider == "nvidia":  # most chat models there are "-instruct", so a narrower skip list than _SKIP
+            data = _http(f"{NVIDIA}/models", headers={"Authorization": f"Bearer {api_key}"}, timeout=20)["data"]
+            ids = [m["id"] for m in sorted(data, key=lambda m: (not m["id"].startswith("nvidia/"), m["id"]))  # NVIDIA's own first
+                   if not re.search(r"embed|rerank|guard|reward|safety|retriev|parse|ocr|clip|vision|vl|detect|pii|translat|image|audio|starcoder", m["id"])]
         else:
             data = _http("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
                          headers={"x-goog-api-key": api_key}, timeout=20)["models"]

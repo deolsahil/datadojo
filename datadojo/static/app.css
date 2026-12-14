@@ -889,3 +889,8 @@ button[hidden], .stages[hidden] { display: none }
 @media (prefers-reduced-motion: reduce) { .modal.closing { animation-duration: .01s } }
 /* every small uppercase label is Geist Mono (the .lbl rules above only set size and colour) */
 .lbl, .big-idea b { font-family: var(--label); font-weight: 500 }
+/* editor tabs: Solution (graded by Submit) and Scratch (Run only) */
+.ed-tabs { display: inline-flex; height: 28px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-right: 4px }
+.toolbar .ed-tabs button { border: 0; border-radius: 0; background: none; color: var(--dim); padding: 0 10px }
+.toolbar .ed-tabs button + button { border-left: 1px solid var(--line) }
+.toolbar .ed-tabs button.on { color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--card)) }
