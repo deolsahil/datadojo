@@ -11,7 +11,7 @@ Table `weather(id, reading_date, temp)` where `reading_date` is a DATE and is un
 
 Return the `id` of every reading whose `temp` is higher than the reading from the **previous calendar day**. If there is no reading for the previous calendar day, that row is not returned, even if an earlier reading was colder.
 """
-starter = "SELECT id\nFROM weather\n"
+starter = "SELECT * FROM weather\n"
 solution = """
 SELECT t.id FROM weather t
 JOIN weather y ON y.reading_date = t.reading_date - INTERVAL 1 DAY

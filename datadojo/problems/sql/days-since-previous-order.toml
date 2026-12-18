@@ -10,7 +10,7 @@ customer's previous order. A customer's orders are sequenced by `order_date`, th
 order on the same day has `days_since_prev = 0`. A customer's first order has `days_since_prev` NULL.
 Any row order.
 """
-starter = "SELECT order_id, 0 AS days_since_prev\nFROM orders\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT order_id,
        order_date - LAG(order_date) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS days_since_prev

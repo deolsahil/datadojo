@@ -9,7 +9,7 @@ Table `products(id, price)`.
 Return a single row with one column `second_price`: the second highest **distinct** price.
 If there is no such price, return one row containing NULL.
 """
-starter = "SELECT price AS second_price\nFROM products\n"
+starter = "SELECT * FROM products\n"
 solution = """
 SELECT MAX(price) AS second_price FROM products
 WHERE price < (SELECT MAX(price) FROM products)

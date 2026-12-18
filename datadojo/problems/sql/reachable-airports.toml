@@ -11,7 +11,7 @@ Return every airport reachable from `'SFO'` by one or more flights, with the few
 
 Your recursion must terminate even though the graph has cycles.
 """
-starter = "SELECT dst AS airport, 1 AS hops\nFROM flights\nWHERE src = 'SFO'\n"
+starter = "SELECT * FROM flights\n"
 solution = """
 WITH RECURSIVE r AS (
   SELECT 'SFO' AS airport, 0 AS hops, ',SFO,' AS path

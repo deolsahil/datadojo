@@ -13,7 +13,7 @@ pick the one whose `title` comes first alphabetically. Movies with no reviews ar
 Return `genre, title, average_rating, rating`, where `average_rating` is the average rounded to the nearest whole
 number (halves round up) and `rating` is that many `*` characters (e.g. 4 becomes `****`). Any row order.
 """
-starter = "SELECT m.genre, m.title, 0 AS average_rating, '' AS rating\nFROM movies m\n"
+starter = "SELECT * FROM movies\n"
 solution = """
 WITH a AS (
   SELECT m.genre, m.title, AVG(r.rating) AS avg_rating,

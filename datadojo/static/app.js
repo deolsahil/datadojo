@@ -247,6 +247,7 @@ function askName() {
     <div class="name-cast">${['sql', 'python', 'pyspark'].map(l => `<span>${blob(CAST[l].seed, { size: 34, mood: 'idle' })}</span>`).join('')}
       <small>Duck, Pip and Sparky will greet you by name.</small></div>
     <a class="nm-coach" href="#/setup" id="nm-coach">⚙ Coach setup (API key or local model) →</a>
+    <a class="nm-coach" href="#" id="nm-sync">☁ Sync progress across computers →</a>
     <div class="row-end">${cur ? '<button class="ghost" id="nm-clear">Clear name</button>' : ''}<button class="primary" id="nm-save">${cur ? 'Save' : "Let's go"} →</button></div>
   </div>`);
   $('.modal-box').classList.add('narrow');
@@ -274,7 +275,46 @@ function askName() {
   $('#nm-save').onclick = () => save(input.value);
   input.onkeydown = e => { if (e.key === 'Enter') save(input.value); if (e.key === 'Escape') closeModal(); };
   if ($('#nm-clear')) $('#nm-clear').onclick = () => save('');
+  $('#nm-sync').onclick = e => { e.preventDefault(); syncSettings(); };
 }
+// progress in a cloud-drive folder the learner already uses, so it follows them to other computers (no DataDojo server)
+async function syncSettings() {
+  const st = await api('/api/sync');
+  const on = !!st.folder;
+  modal(`<div class="kicker dot">Sync progress</div><h3 style="margin:6px 0 4px">Practise on more than one computer</h3>
+    <p class="dim">Keep your progress in a cloud folder you already use (iCloud Drive, Dropbox, OneDrive, Google Drive). Turn it on
+      with the same folder on each computer and your solved problems, chats, drafts and name follow you. Nothing goes to a DataDojo server.</p>
+    <div class="callout ${on ? (st.reachable ? 'ok' : 'warn') : ''}">${on ? (st.reachable ? `<b>Syncing</b> Your progress is kept in <code>${esc(st.folder)}</code>`
+      : `<b>Sync folder not found:</b> <code>${esc(st.folder)}</code>. Is the cloud drive running? Until it's back, progress is saved on this computer only.`)
+      : '<b>Off.</b> Progress is saved on this computer only.'}</div>
+    ${st.suggestions.length ? `<div class="lbl">${on ? 'Switch to' : 'Use'} a cloud folder</div><div class="chips sync-picks">${st.suggestions.map(x =>
+      `<button data-path="${esc(x.path)}" class="${x.path === st.folder ? 'on' : ''}" title="${esc(x.path)}">${esc(x.label)}</button>`).join('')}</div>` : ''}
+    <div class="lbl">Or type a folder path</div>
+    <div class="sync-row"><input class="field" id="sync-path" placeholder="/Users/you/Dropbox/DataDojo" value="${esc(st.folder || '')}" spellcheck="false">
+      <button class="primary" id="sync-use">Use this folder</button></div>
+    <div id="sync-msg" class="cs-msg"></div>
+    <p class="faint" style="font-size:12px">Use DataDojo on one computer at a time, and let your cloud app finish syncing before you switch.
+      API keys and coach setup stay on each computer.</p>
+    <div class="row-end">${on ? '<button class="ghost" id="sync-off">Stop syncing</button>' : ''}<button id="sync-close">Done</button></div>`);
+  const apply = async (folder, confirmMsg) => {
+    if (confirmMsg && !await ask(confirmMsg, { ok: folder ? 'Use this folder' : 'Stop syncing', seed: CAST.sensei.seed, mood: 'unsure' })) return syncSettings();
+    const r = await api('/api/sync', { folder });
+    if (r.error) { if (!$('#sync-msg')) await syncSettings(); return void ($('#sync-msg').innerHTML = `<span class="fail">${esc(r.error)}</span>`); }
+    window.dojoStateOff?.();  // reload into the new folder's copy without pushing this window's over it
+    sessionStorage.setItem('syncSaid', folder ? (r.joined ? 'joined' : 'on') : 'off');
+    location.reload();
+  };
+  const use = path => apply(path, on ? `Move syncing to ${path}? Progress already there is used; otherwise this computer's progress is copied there.` : null);
+  document.querySelectorAll('.sync-picks button').forEach(b => b.onclick = () => use(b.dataset.path));
+  $('#sync-use').onclick = () => $('#sync-path').value.trim() && use($('#sync-path').value.trim());
+  $('#sync-path').onkeydown = e => { if (e.key === 'Enter') $('#sync-use').click(); };
+  if ($('#sync-off')) $('#sync-off').onclick = () => apply(null, 'Stop syncing? The latest progress is copied back to this computer, and this computer stops reading the cloud folder.');
+  $('#sync-close').onclick = () => closeModal();
+}
+{ const said = sessionStorage.getItem('syncSaid');  // after the reload that applies a sync change: say what happened
+  if (said) { sessionStorage.removeItem('syncSaid'); setTimeout(() => modal(`<div class="kicker dot">Sync progress</div><p style="margin:10px 0 0">${{ on: 'Sync is on. Your progress now lives in your cloud folder.',
+    joined: 'Sync is on. Loaded the progress already in that folder; this computer\'s earlier progress is kept as a backup.',
+    off: 'Sync is off. Your progress is saved on this computer.' }[said]}</p>`), 800); } }
 $('#me').onclick = askName;
 
 // ---------- data ----------
@@ -432,14 +472,18 @@ async function problemList(kind, id) {
   const all = byDifficulty(cat.problems.filter(p => kind === 'pattern' ? p.pattern === id : (p.lists || []).includes(id)));
   const [d, t] = count(all);
   const coach = CAST[kind === 'pattern' ? meta.lang : 'sensei'];
-  let filter = 'all';
+  const filterKey = 'filter:' + location.hash;  // kept for the session, so coming back from a problem keeps it
+  // filters combine: any picked difficulties (none = every difficulty), and optionally only unsolved ones
+  let filter = new Set((sessionStorage.getItem(filterKey) || '').split(',').filter(f => ['easy', 'medium', 'hard', 'todo'].includes(f)));
   const render = () => {
-    const ps = all.filter(p => filter === 'all' || p.difficulty === filter || (filter === 'todo' && !p.solved));
+    const diffs = ['easy', 'medium', 'hard'].filter(f => filter.has(f));
+    const ps = all.filter(p => (!diffs.length || diffs.includes(p.difficulty)) && !(filter.has('todo') && p.solved));
+    sessionStorage.setItem('from', JSON.stringify({ hash: location.hash, title: meta.title, ids: ps.map(p => p.id) }));  // problem pages: back + next
     $('#cards').innerHTML = ps.map(p => `<div class="card pcard"><div class="row"><span class="check ${p.solved ? 'done' : ''}">${p.solved ? '✓' : ''}</span>
       <div><h4><span class="pnum">${all.indexOf(p) + 1}.</span>${esc(p.title)}</h4><div style="margin-top:6px;display:flex;gap:6px">${diffTag(p.difficulty)}${kind === 'list' ? langTag(p.lang) : ''}${techTags(p)}</div></div></div>
       <a class="start" href="#/p/${p.id}"><button class="primary">${p.solved ? 'Practice again' : 'Start session'}</button></a></div>`).join('')
       || `<div class="empty">${blob(coach.seed, { size: 64, mood: 'shy' })}<p>Nothing here yet.</p></div>`;
-    document.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+    document.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', b.dataset.f === 'all' ? !filter.size : filter.has(b.dataset.f)));
     stagger($('#app'));
   };
   $('#app').innerHTML = `<div class="page enter"><a class="back" href="${kind === 'pattern' ? `#/lang/${meta.lang}` : '#/'}">← ${kind === 'pattern' ? `All ${LANGS[meta.lang]} patterns` : 'Home'}</a>
@@ -451,7 +495,11 @@ async function problemList(kind, id) {
     <div class="chips">${['all', 'easy', 'medium', 'hard', 'todo'].map(f => `<button data-f="${f}">${f === 'todo' ? 'unsolved' : f}</button>`).join('')}</div>
     <div class="grid two" id="cards"></div></div>`;
   follow($('.list-head svg'));
-  document.querySelectorAll('.chips button').forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+  document.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    f === 'all' ? filter.clear() : filter.has(f) ? filter.delete(f) : filter.add(f);
+    sessionStorage.setItem(filterKey, [...filter]); render();
+  });
   render();
 }
 
@@ -468,15 +516,25 @@ const monacoReady = new Promise(res => {
   document.head.append(s);
 });
 
+// where a problem page's back arrow and prev/next go: the list it was opened from (as filtered there), else its pattern
+function listNav(p, cat) {
+  const from = JSON.parse(sessionStorage.getItem('from') || 'null'), inList = from?.ids?.includes(p.id);
+  const pat = cat.patterns.find(x => x.id === p.pattern);
+  const order = inList ? from.ids : byDifficulty(cat.problems.filter(x => x.pattern === p.pattern)).map(x => x.id), at = order.indexOf(p.id);
+  return { back: inList ? from.hash : `#/pattern/${p.pattern}`, title: inList ? from.title : pat?.title || 'Back',
+    prev: order[at - 1], next: order[at + 1], pos: at + 1, total: order.length };
+}
+const navLinks = nv => nv.total > 1 ? `<span class="pnav"><a ${nv.prev ? `href="#/p/${nv.prev}"` : 'aria-disabled="true"'} title="Previous problem" aria-label="Previous problem">‹</a>
+  <span class="faint">${nv.pos} / ${nv.total}</span><a ${nv.next ? `href="#/p/${nv.next}"` : 'aria-disabled="true"'} title="Next problem" aria-label="Next problem">›</a></span>` : '';
+
 // problems in a list are ordered easy -> hard; list pages and the problem title share this order for numbering
 const byDifficulty = ps => [...ps].sort((a, b) => ['easy', 'medium', 'hard'].indexOf(a.difficulty) - ['easy', 'medium', 'hard'].indexOf(b.difficulty));
 
 // a case study: a real situation, pick what you would use, then see why (no code to write)
 function caseStudy(p, cat) {
-  const coach = CAST[p.lang], pat = cat.patterns.find(x => x.id === p.pattern);
-  const siblings = cat.problems.filter(q => q.pattern === p.pattern), next = siblings[siblings.findIndex(q => q.id === p.id) + 1];
+  const coach = CAST[p.lang], nv = listNav(p, cat), next = cat.problems.find(q => q.id === nv.next);  // same list order as the problem pages
   $('#app').innerHTML = `<div class="page enter case">
-    <a class="back" href="#/pattern/${p.pattern}">← ${esc(pat?.title || 'Back')}</a>
+    <a class="back" href="${nv.back}">← ${esc(nv.title)}</a>
     <div class="case-card card">
       <div class="tags">${langTag(p.lang)}${diffTag(p.difficulty)}${techTags(p)}<span class="tag">Case study</span>${p.solved ? '<span class="tag easy">solved ✓</span>' : ''}</div>
       <h2>${esc(p.title)}</h2>
@@ -508,10 +566,12 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
   let messages = JSON.parse(localStorage.getItem(chatKey) || '[]');
   let stage = +(localStorage.getItem(stageKey) || 0), last = null, hintsShown = 0, secs = 0, ticking = true;
   let fontSize = +(localStorage.getItem('fontSize') || 13), inst = null, resting = 'idle';
-  const hints = p.hints || [];
+  const hints = p.hints || [], nv = listNav(p, cat);
+  api('/api/expected', { id }).then(e => { const el = $('#sample-out'); if (!el || !document.body.contains(el)) return;
+    el.className = ''; el.innerHTML = e.error ? `<span class="fail">${esc(e.error)}</span>` : value(e.value, e.columns); });
 
   $('#app').innerHTML = `
-    <div class="ws-top"><a class="back" href="#/pattern/${p.pattern}" title="Back">←</a>
+    <div class="ws-top"><a class="back" href="${nv.back}" title="Back to ${esc(nv.title)}">←</a>${review || round ? '' : navLinks(nv)}
       <span class="timer">${ic('timer', 14)}<span id="clock">00:00</span><button id="pause" title="Pause" aria-label="Pause">${ic('pause', 13)}</button><button id="rst" title="Reset timer" aria-label="Reset timer">${ic('reset', 13)}</button></span>
       <button id="subs">${ic('history')}Submissions</button>
       <button id="report" title="Wrong expected output, unclear statement, typo…">${ic('flag')}Report a mistake${p.open_reports ? ` <span class="badge">${p.open_reports}</span>` : ''}</button>
@@ -526,6 +586,8 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
         ${md(p.statement)}
         <div class="col-h" style="padding:10px 0 2px">Example input</div>
         ${p.sample.tables ? tables(p.sample.tables) : `<pre>${esc(p.function)}(${p.sample.args.map(a => JSON.stringify(a)).join(', ')})</pre>`}
+        <div class="col-h" style="padding:10px 0 2px">Expected output</div>
+        <div id="sample-out" class="dim"><span class="spinner"></span>${p.lang === 'pyspark' ? 'Working it out (Spark takes a few seconds to start)…' : 'Working it out…'}</div>
         ${hints.length ? `<div class="hints"><button class="hint-row" id="more-hint">${ic('bulb', 16)}<span id="hint-label">Stuck? <b>Reveal hint 1</b></span>
           <span class="hint-dots">${hints.map(() => '<i></i>').join('')}</span></button><div id="hint-list"></div></div>` : ''}
         ${p.source_url ? `<div class="faint">Inspired by: <a href="${esc(p.source_url)}" target="_blank" rel="noreferrer" style="text-decoration:underline">${esc(new URL(p.source_url).hostname)}</a></div>` : ''}
@@ -612,7 +674,8 @@ async function workspace(id, mode) {  // mode "review" (practice queue) or "roun
     if (opts.some(o => o.kind === 'docker')) api('/api/mssql').then(st => mssqlLabel(st.status === 'ready'));
     $('#engine').dispatchEvent(new Event('change'));  // re-lint on the saved engine
   });
-  $('#engine').onchange = () => { localStorage.setItem(engKey, $('#engine').value); mssqlSetup(); };
+  $('#engine').onchange = () => { localStorage.setItem(engKey, $('#engine').value); mssqlSetup();
+    api('/api/warm', { id, engine: $('#engine').value }); };  // Spark engines: start Spark while you read the problem
   // SQL Server runs in Docker: greyed "set up" until it's running; picking it sets everything up by itself
   const mssqlLabel = ready => { const o = $('#engine').querySelector('option[value="mssql"]');
     if (o) { o.textContent = 'SQL Server 2022' + (ready ? '' : ' · set up'); o.style.color = ready ? '' : 'var(--faint)'; } };
@@ -2336,6 +2399,7 @@ async function route() {
   await blobReady;
   let [, page, arg, ...rest] = location.hash.replace(/^#/, '').split('/');
   if (page !== 'setup' && !(await setupDone())) { location.replace('#/setup'); page = 'setup'; }
+  if (!['p', 'pattern', 'list'].includes(page)) sessionStorage.removeItem('from');  // back/next follow a list only while you're in it
   const swap = new MutationObserver(() => {  // runs right after the page writes #app, before the browser paints
     swap.disconnect();
     document.body.classList.toggle('ws', page === 'p');

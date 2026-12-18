@@ -9,7 +9,7 @@ Table `readings(device_id, metric, value, ts)` from IoT devices. `metric` is `'t
 Return one row per device: `device_id, temp, humidity, battery`, each column holding the **most recent** value
 of that metric for the device. If a device has never reported a metric, that column is NULL. Any row order.
 """
-starter = "SELECT device_id,\n  MAX(CASE WHEN metric = 'temp' THEN value END) AS temp,\n  MAX(CASE WHEN metric = 'humidity' THEN value END) AS humidity,\n  MAX(CASE WHEN metric = 'battery' THEN value END) AS battery\nFROM readings\nGROUP BY device_id\n"
+starter = "SELECT * FROM readings\n"
 solution = """
 WITH latest AS (
   SELECT device_id, metric, value FROM (

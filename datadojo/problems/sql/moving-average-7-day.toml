@@ -14,7 +14,7 @@ For each day in the table, compute the trailing 7-day average: the total revenue
 
 Return `day, avg_7d` with `avg_7d` rounded to 2 decimals, ordered by `day`.
 """
-starter = "SELECT day, ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS avg_7d\nFROM daily_revenue\nORDER BY day\n"
+starter = "SELECT * FROM daily_revenue\n"
 solution = """
 SELECT a.day, ROUND(SUM(b.revenue) / 7.0, 2) AS avg_7d
 FROM daily_revenue a

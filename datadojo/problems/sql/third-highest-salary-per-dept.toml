@@ -9,7 +9,7 @@ For each department, return `dept, salary` where `salary` is the department's **
 Several employees earning the same amount count as one salary level. Departments with fewer than
 three distinct salaries do not appear. Any row order.
 """
-starter = "SELECT dept, MAX(salary) AS salary\nFROM employees\nGROUP BY dept\n"
+starter = "SELECT * FROM employees\n"
 solution = """
 SELECT DISTINCT dept, salary FROM (
   SELECT dept, salary, DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rk

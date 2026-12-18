@@ -2,6 +2,11 @@
 # `lists` entries must be list ids. Order here is display order.
 
 [[lists]]
+id = "recent-interviews"
+title = "Recent Interview Experience"
+desc = "Questions from real recent data interviews and online assessments: SQL, PySpark and Python."
+
+[[lists]]
 id = "ml-ai"
 title = "ML & AI from Scratch 18"
 desc = "The ML and AI coding questions interviewers ask without libraries: metrics, features, algorithms and RAG building blocks."
@@ -165,6 +170,13 @@ lang = "python"
 group = "Arrays"
 title = "Binary Search"
 desc = "Sorted lookup and answer-space search"
+
+[[patterns]]
+id = "py-classes"
+lang = "python"
+group = "Foundations"
+title = "Classes & Context Managers"
+desc = "__enter__/__exit__, small classes, cleanup that always runs"
 
 [[patterns]]
 id = "py-records"

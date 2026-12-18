@@ -15,7 +15,7 @@ Return `txn_id` and `issue` for each transaction that does not reconcile:
 
 Transactions present in both with equal amounts are not returned.
 """
-starter = "SELECT a.txn_id\nFROM app_ledger a\n"
+starter = "SELECT * FROM app_ledger\n"
 solution = """
 SELECT COALESCE(a.txn_id, b.txn_id) AS txn_id,
        CASE WHEN b.txn_id IS NULL THEN 'missing_in_bank'

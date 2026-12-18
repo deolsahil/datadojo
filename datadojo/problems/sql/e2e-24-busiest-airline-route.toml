@@ -15,7 +15,7 @@ A round-trip ticket also flies back, so its `ticket_count` counts on **both** `o
 Return `origin, destination, ticket_count` for the busiest route (highest total ticket count). If several routes tie
 for the top, return all of them.
 """
-starter = "SELECT origin, destination, SUM(ticket_count) AS ticket_count\nFROM tickets\nGROUP BY origin, destination\n"
+starter = "SELECT * FROM tickets\n"
 solution = """
 WITH legs AS (
   SELECT origin, destination, ticket_count FROM tickets

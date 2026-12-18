@@ -12,7 +12,7 @@ Return every transaction as `transaction_id, type, amount, transaction_date, rol
 the account balance (deposits minus withdrawals) at the **end of that transaction's date**, counting every transaction
 up to and including that date. Transactions on the same date therefore share a balance. Any row order.
 """
-starter = "SELECT *, amount AS rolling_total\nFROM transactions\n"
+starter = "SELECT * FROM transactions\n"
 solution = """
 SELECT *,
        SUM(CASE WHEN type = 'deposit' THEN amount ELSE -amount END) OVER (ORDER BY transaction_date) AS rolling_total

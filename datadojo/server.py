@@ -5,7 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from datadojo import content, interview, llm, rounds, updater
-from datadojo.paths import DATA_HOME
+from datadojo.paths import DATA_HOME, SYNC_FILES, SYNC_POINTER, progress_home, sync_folder
 
 ROOT = Path(__file__).parent          # read-only app files (problems, static, ...)
 PROBLEMS = ROOT / "problems"
@@ -82,7 +82,7 @@ def _parse_problems():
 
 
 def db():
-    con = sqlite3.connect(DATA_HOME / "dojo.db")
+    con = sqlite3.connect(progress_home() / "dojo.db")
     con.execute("CREATE TABLE IF NOT EXISTS submissions (id INTEGER PRIMARY KEY, problem TEXT, "
                 "passed INTEGER, code TEXT, ts TEXT DEFAULT CURRENT_TIMESTAMP)")
     if "engine" not in {r[1] for r in con.execute("PRAGMA table_info(submissions)")}:
@@ -319,6 +319,79 @@ def ensure_postgres():
 
 
 # ---- SQL Server (real SQL Server 2022 in Docker, managed by DataDojo) ----------
+# The page keeps the learner's name, chats, drafts and layout in browser storage, which belongs to one address. The app
+# moves to the next port when 8517 is busy, and there that storage starts empty, so the page mirrors it here.
+def state_file():
+    return progress_home() / "browser-state.json"
+
+
+def _copy_progress(src, dst):
+    """Copy the synced files from one folder to another. The DB goes through SQLite's backup API, so a copy is
+    never half-written."""
+    for name in SYNC_FILES:
+        if not (src / name).exists():
+            continue
+        if name.endswith(".db"):
+            a, b = sqlite3.connect(src / name), sqlite3.connect(dst / name)
+            with b:
+                a.backup(b)
+            a.close(); b.close()
+        else:
+            shutil.copy2(src / name, dst / name)
+
+
+def cloud_folders():
+    """Cloud-drive folders on this computer, for one-click sync: [{"label", "path"}] (path = <drive>/DataDojo)."""
+    home, found = Path.home(), []
+    cands = [("iCloud Drive", home / "Library/Mobile Documents/com~apple~CloudDocs")]
+    cloud = home / "Library/CloudStorage"  # macOS: Dropbox, OneDrive and Google Drive mount here
+    for d in sorted(cloud.iterdir()) if cloud.is_dir() else []:
+        name = d.name.split("-", 1)
+        label = {"OneDrive": "OneDrive", "Dropbox": "Dropbox", "GoogleDrive": "Google Drive", "Box": "Box"}.get(name[0], name[0])
+        label += f" ({name[1]})" if len(name) > 1 and name[0] != "GoogleDrive" else ""
+        cands.append((label, d / "My Drive" if (d / "My Drive").is_dir() else d))
+    cands += [("Dropbox", home / "Dropbox"), ("Google Drive", home / "Google Drive" / "My Drive")]
+    cands += [("OneDrive", Path(os.environ[k])) for k in ("OneDrive", "OneDriveConsumer", "OneDriveCommercial") if os.environ.get(k)]
+    seen = set()
+    for label, d in cands:
+        if d.is_dir() and d.resolve() not in seen:
+            seen.add(d.resolve())
+            found.append({"label": label, "path": str(d / "DataDojo")})
+    return found
+
+
+def sync_status():
+    f = sync_folder()
+    return {"folder": str(f) if f else None, "reachable": bool(f and f.is_dir()), "suggestions": cloud_folders()}
+
+
+def set_sync(folder):
+    """Turn sync on (folder) or off (None). On: this computer's progress is copied there, unless the folder already
+    has DataDojo progress (from another computer): then that is used, and this computer's copy stays in DATA_HOME.
+    Off: the latest progress is copied back to this computer."""
+    if not folder:
+        cur = progress_home()
+        if cur != DATA_HOME:
+            _copy_progress(cur, DATA_HOME)
+        SYNC_POINTER.unlink(missing_ok=True)
+        return {"ok": True} | sync_status()
+    dst = Path(folder).expanduser()
+    if not dst.is_absolute():
+        return {"error": "Give the full path of the folder."}
+    if dst.resolve() == DATA_HOME.resolve():
+        return {"error": "That's DataDojo's own folder on this computer. Pick a folder in your cloud drive."}
+    try:
+        dst.mkdir(parents=True, exist_ok=True)
+        (dst / ".write-test").write_text("ok"); (dst / ".write-test").unlink()
+    except OSError as e:
+        return {"error": f"Can't write to that folder ({e.strerror or e})."}
+    joined = (dst / "dojo.db").exists()
+    if not joined:
+        _copy_progress(progress_home(), dst)
+    SYNC_POINTER.write_text(str(dst), encoding="utf-8")
+    return {"ok": True, "joined": joined} | sync_status()
+
+
 MSSQL_IMAGE = "mcr.microsoft.com/mssql/server:2022-latest"
 MSSQL_NAME = "datadojo-mssql-" + hashlib.sha256(str(DATA_HOME).encode()).hexdigest()[:8]  # one container per data folder
 mssql_state = {"status": "idle", "error": None}
@@ -528,6 +601,10 @@ def execute(p, code, engine, map=False, scale=False, scratch=False):
         # a frozen desktop build has no python to call: it re-runs itself in runner mode
         cmd = ([sys.executable, "--runner"] if python == sys.executable and getattr(sys, "frozen", False)
                else [python, "-I", str(ROOT / "runner.py")])
+        if lang == "pyspark" or engine == "spark-sql":  # a warm Spark answers in under a second
+            out = spark_run(cmd, env, req, res, limit)
+            if out is not None:
+                return out
         try:
             r = subprocess.run(cmd + [str(req), str(res)], cwd=tmp, env=env, capture_output=True, text=True,
                                timeout=limit, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -538,6 +615,90 @@ def execute(p, code, engine, map=False, scale=False, scratch=False):
         except (OSError, json.JSONDecodeError):
             return {"error": (r.stdout + r.stderr)[-4000:] or f"runner exited {r.returncode}"}
 
+
+# ---- warm Spark: one long-running runner per Spark engine, so a run doesn't pay 4-10 s to start a JVM ------------
+# ponytail: one run at a time per engine (a lock); a second learner tab waits. Fine for one person on their own machine.
+_spark_workers, _spark_lock = {}, threading.Lock()
+
+
+def _spark_worker(cmd, env):
+    """The warm worker for this engine (cmd + JAVA_HOME), started if needed. Returns (process, its lock)."""
+    key = (tuple(cmd), env.get("JAVA_HOME"))
+    with _spark_lock:
+        w = _spark_workers.get(key)
+        if w is None or w["dead"] or w["proc"].poll() is not None:
+            proc = subprocess.Popen(cmd + ["--worker"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    text=True, env=env, cwd=tempfile.gettempdir(), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            w = _spark_workers[key] = {"proc": proc, "lock": threading.Lock(), "ready": False, "dead": False}
+        return w
+
+
+def _retire(w):
+    w["dead"] = True  # the next run starts a fresh worker
+    w["proc"].kill()
+    w["proc"].wait()
+
+
+def _spark_reply(w, timeout):
+    """Wait for the worker's next line; None on timeout or if it died."""
+    box = []
+    t = threading.Thread(target=lambda: box.append(w["proc"].stdout.readline()), daemon=True)
+    t.start(); t.join(timeout)
+    return box[0].strip() if box and box[0] else None
+
+
+def spark_run(cmd, env, req, res, limit):
+    """Run one request on the warm worker. None means "use a one-off runner instead" (the worker couldn't start)."""
+    w = _spark_worker(cmd, env)
+    with w["lock"]:
+        if not w["ready"]:
+            if _spark_reply(w, 180) != "ready":
+                _retire(w)
+                return None
+            w["ready"] = True
+        try:
+            w["proc"].stdin.write(f"{req}\t{res}\n"); w["proc"].stdin.flush()
+        except OSError:
+            _retire(w)
+            return None
+        if _spark_reply(w, limit) == "done":
+            return _read_result(res)
+        crashed = w["proc"].poll() is not None  # else it's still busy: a run past the time limit
+        _retire(w)
+        return _read_result(res) if crashed else {"error": f"Timed out after {limit}s"}
+
+
+def _read_result(res):
+    try:
+        return json.loads(res.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"error": "Spark stopped unexpectedly. Run again to start a fresh one."}
+
+
+def warm_spark(lang, engine=None):
+    """Start the warm worker in the background when a Spark problem opens, so the first Run is already fast."""
+    if lang != "pyspark" and engine != "spark-sql":
+        return
+    by_id = {e["id"]: e for e in engines()[lang]}
+    engine = engine or default_engine(lang)
+    if engine not in by_id:
+        return
+    python = by_id[engine]["path"]
+    env = {k: v for k, v in os.environ.items() if k not in ("SPARK_HOME", "PYSPARK_PYTHON", "PYSPARK_DRIVER_PYTHON")}
+    if by_id[engine].get("java"):
+        env["JAVA_HOME"] = by_id[engine]["java"]
+    env["PYSPARK_PYTHON"] = env["PYSPARK_DRIVER_PYTHON"] = python
+    cmd = ([sys.executable, "--runner"] if python == sys.executable and getattr(sys, "frozen", False)
+           else [python, "-I", str(ROOT / "runner.py")])
+    w = _spark_worker(cmd, env)
+    def wait_ready():
+        with w["lock"]:
+            if not w["ready"] and _spark_reply(w, 180) == "ready":
+                w["ready"] = True
+    threading.Thread(target=wait_ready, daemon=True).start()
+
+
+atexit.register(lambda: [w["proc"].kill() for w in _spark_workers.values()])
 
 _expected = {}
 
@@ -861,6 +1022,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _get(self):
         parts = self.path.split("?")[0].strip("/").split("/")
+        if parts == ["api", "sync"]:
+            return self.send_json(sync_status())
+        if parts == ["api", "state"]:
+            try:
+                return self.send_json(json.loads(state_file().read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                return self.send_json({})
         if parts == ["auth", "callback"]:  # "Sign in with ChatGPT" returns here in the browser
             from urllib.parse import parse_qsl, urlsplit
             from html import escape
@@ -996,6 +1164,20 @@ class Handler(SimpleHTTPRequestHandler):
             suffix = ".mp4" if "mp4" in kind else ".ogg" if "ogg" in kind else ".wav" if "wav" in kind else ".webm"
             return self.send_json(interview.transcribe(self.rfile.read(n), suffix))
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
+        if self.path == "/api/state":  # the page's own storage, mirrored (see index.html)
+            if self.headers.get("Origin") not in (None, f"http://{self.headers.get('Host')}"):
+                return self.send_json({"error": "forbidden"}, 403)  # only DataDojo's own page may overwrite it
+            if not isinstance(body, dict) or not all(isinstance(v, str) for v in body.values()):
+                return self.send_json({"error": "bad state"}, 400)
+            f = state_file()
+            tmp = f.with_suffix(".tmp")
+            tmp.write_text(json.dumps(body), encoding="utf-8")
+            tmp.replace(f)
+            return self.send_json({"ok": True})
+        if self.path == "/api/sync":  # turn progress sync on (a folder) or off (null)
+            if self.headers.get("Origin") not in (None, f"http://{self.headers.get('Host')}"):
+                return self.send_json({"error": "forbidden"}, 403)
+            return self.send_json(set_sync(body.get("folder")))
         if self.path == "/api/setup/save":
             cur = llm.load()
             provider = body.get("provider", cur["provider"])
@@ -1154,6 +1336,15 @@ class Handler(SimpleHTTPRequestHandler):
                 con.execute("INSERT INTO submissions (problem, passed, code, engine) VALUES (?,?,?,?)",
                             (p["id"], correct, f"choice: {pick}", "choice"))
             return self.send_json({"correct": correct, "answer": p["answer"], "explain": p["explain"]})
+        if self.path == "/api/warm":  # a Spark problem opened (or its engine changed): start Spark now, not on Run
+            threading.Thread(target=warm_spark, args=(p["lang"], body.get("engine")), daemon=True).start()
+            return self.send_json({"ok": True})
+        if self.path == "/api/expected":  # the example's expected output, shown under the example input
+            e = expected(p)
+            if "error" in e:
+                return self.send_json({"error": "The reference solution failed on this example (a problem bug, not yours)."})
+            o = e["outputs"][0]
+            return self.send_json({"error": o["error"]} if "error" in o else {"value": clip(o["value"]), "columns": o.get("columns")})
         if self.path == "/api/try":  # Run: the example input only; nothing graded, nothing saved as an attempt
             one = p | {"tests": p["tests"][:1]}
             if not body.get("scratch"):

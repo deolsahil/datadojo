@@ -13,7 +13,7 @@ A signup is **confirmed** if the user has at least one confirmation within 24 ho
 For each signup day return `signup_date, signups, confirm_rate`, where `confirm_rate` is the fraction of that
 day's signups that were confirmed, rounded to 2 decimals (e.g. `0.5`). Order by `signup_date`.
 """
-starter = "SELECT CAST(signup_ts AS DATE) AS signup_date, COUNT(*) AS signups, 0 AS confirm_rate\nFROM signups\nGROUP BY 1\nORDER BY 1\n"
+starter = "SELECT * FROM signups\n"
 solution = """
 SELECT CAST(s.signup_ts AS DATE) AS signup_date,
        COUNT(*) AS signups,

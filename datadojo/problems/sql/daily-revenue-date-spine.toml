@@ -13,7 +13,7 @@ If there are no orders, return no rows.
 
 Generate the calendar with a recursive CTE.
 """
-starter = "SELECT order_date AS day, SUM(amount) AS revenue\nFROM orders\nGROUP BY order_date\nORDER BY day\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 WITH RECURSIVE days AS (
   SELECT MIN(order_date) AS day, MAX(order_date) AS last_day FROM orders HAVING COUNT(*) > 0

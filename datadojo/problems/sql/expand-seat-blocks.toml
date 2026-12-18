@@ -10,7 +10,7 @@ Return one row per reserved seat: `booking_id, seat`. Any row order.
 
 Use a recursive CTE that starts at `first_seat` and counts up.
 """
-starter = "SELECT booking_id, first_seat AS seat\nFROM reservations\n"
+starter = "SELECT * FROM reservations\n"
 solution = """
 WITH RECURSIVE s AS (
   SELECT booking_id, first_seat AS seat, last_seat FROM reservations

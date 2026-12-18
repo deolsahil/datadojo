@@ -9,7 +9,7 @@ Table `daily_sales(store_id, sales_date, revenue)`.
 
 Return `store_id`, `avg_revenue` (average over **all** of that store's days, with closed days as 0, rounded to 2 decimals), and `closed_days` (number of days with NULL revenue).
 """
-starter = "SELECT store_id, ROUND(AVG(revenue), 2) AS avg_revenue\nFROM daily_sales\nGROUP BY store_id\n"
+starter = "SELECT * FROM daily_sales\n"
 solution = """
 SELECT store_id,
        ROUND(AVG(COALESCE(revenue, 0)), 2) AS avg_revenue,

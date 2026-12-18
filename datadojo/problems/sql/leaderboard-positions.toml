@@ -12,7 +12,7 @@ equal points share a position and the next distinct score gets the next number (
 
 Order by `position`, then `player` alphabetically.
 """
-starter = "SELECT player, points, 1 AS position\nFROM scores\nORDER BY points DESC\n"
+starter = "SELECT * FROM scores\n"
 solution = """
 SELECT player, points, DENSE_RANK() OVER (ORDER BY points DESC) AS position
 FROM scores

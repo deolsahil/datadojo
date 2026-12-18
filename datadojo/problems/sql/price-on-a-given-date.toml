@@ -10,7 +10,7 @@ Table `price_changes(product_id, new_price, change_date)`, `change_date` is a DA
 
 Return `product_id` and `price` for **every** product as of the end of **2024-06-30**: the `new_price` of its latest change on or before that date, or `10` if it had no change by then.
 """
-starter = "SELECT product_id, MAX(new_price) AS price\nFROM price_changes\nGROUP BY product_id\n"
+starter = "SELECT * FROM price_changes\n"
 solution = """
 WITH products AS (SELECT DISTINCT product_id FROM price_changes),
 last_change AS (

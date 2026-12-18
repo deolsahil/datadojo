@@ -12,7 +12,7 @@ For each day and SKU combination, count the orders. Return `OrderDate, Skus, Ord
 SKUs sorted ascending and joined with `','` (e.g. `'A123,B456,C789'`). Order by `OrderDate`, then `Skus`.
 """
 ordered = true
-starter = "SELECT OrderDate, Sku1 || ',' || Sku2 || ',' || Sku3 AS Skus, COUNT(*) AS OrderCount\nFROM Ordertable\nGROUP BY ALL\nORDER BY OrderDate, Skus\n"
+starter = "SELECT * FROM Ordertable\n"
 solution = """
 SELECT OrderDate,
        array_to_string(list_sort([Sku1, Sku2, Sku3]), ',') AS Skus,

@@ -10,7 +10,7 @@ There are no cycles.
 To build **one** `'bike'`, how many of each base part are needed? Multiply quantities down every path and add
 up the results when a part is reached by several paths. Return `part, total_qty`. Any row order.
 """
-starter = "SELECT child AS part, qty AS total_qty\nFROM components\nWHERE parent = 'bike'\n"
+starter = "SELECT * FROM components\n"
 solution = """
 WITH RECURSIVE need AS (
   SELECT child AS part, qty AS total_qty FROM components WHERE parent = 'bike'

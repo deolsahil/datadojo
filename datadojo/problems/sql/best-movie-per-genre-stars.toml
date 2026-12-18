@@ -1,0 +1,58 @@
+title = "Best movie per genre, in stars"
+lang = "sql"
+difficulty = "medium"
+pattern = "sql-window-ranking"
+lists = ["recent-interviews"]
+ordered = true   # sorted by genre
+statement = """
+From a recent online assessment (asked for SQL Server).
+
+A movie streaming service needs, for every genre, the movie with the **highest average review rating**.
+
+Tables `movies(id, title, genre)` and `reviews(movie_id, rating)` (ratings are whole numbers from 1 to 5).
+
+Return `genre, title, stars`, sorted by `genre` ascending:
+- `stars` is the movie's average rating **rounded to the nearest whole number**, written as that many `*` characters (2.6 → `***`).
+"""
+starter = "SELECT * FROM movies\n"
+solution = """
+WITH ranked AS (
+  SELECT m.genre, m.title, AVG(r.rating * 1.0) AS avg_rating,
+         ROW_NUMBER() OVER (PARTITION BY m.genre ORDER BY AVG(r.rating * 1.0) DESC) AS rn
+  FROM movies m
+  JOIN reviews r ON r.movie_id = m.id
+  GROUP BY m.genre, m.title
+)
+SELECT genre, title, REPEAT('*', CAST(ROUND(avg_rating) AS INT)) AS stars
+FROM ranked
+WHERE rn = 1
+ORDER BY genre
+"""
+hints = [
+  "First get each movie's average rating: join, then GROUP BY genre and title.",
+  "On SQL Server, AVG of an integer column is an integer (2.6 becomes 2). Use `AVG(rating * 1.0)`.",
+  "Rank movies inside each genre with `ROW_NUMBER() OVER (PARTITION BY genre ORDER BY AVG(...) DESC)` and keep rank 1.",
+  "Repeat a character: `REPEAT('*', n)` in DuckDB/Postgres, `REPLICATE('*', n)` on SQL Server.",
+]
+
+[[tests]]  # the assessment's own sample
+tables.movies = { columns = "id INT, title STRING, genre STRING", rows = [
+  [1, "Return of the Living Dead, The", "Comedy"], [2, "How to Draw a Bunny", "Documentary"], [3, "Rush: Beyond the Lighted Stage", "Documentary"],
+] }
+tables.reviews = { columns = "movie_id INT, rating INT", rows = [
+  [1, 1], [1, 2], [1, 2], [1, 4], [1, 4],
+  [2, 1], [2, 1], [2, 3], [2, 3], [2, 5],
+  [3, 2], [3, 2], [3, 3], [3, 3], [3, 3], [3, 3], [3, 5], [3, 5], [3, 5], [3, 5],
+] }
+
+[[tests]]  # integer averages would pick the wrong movie (3.4 vs 3.8 both truncate to 3); rounding down and up
+tables.movies = { columns = "id INT, title STRING, genre STRING", rows = [
+  [1, "Alpha", "Action"], [2, "Bravo", "Action"], [3, "Calm Seas", "Drama"], [4, "Dusk", "Drama"], [5, "Echo", "Horror"],
+] }
+tables.reviews = { columns = "movie_id INT, rating INT", rows = [
+  [1, 3], [1, 3], [1, 4], [1, 4], [1, 3],
+  [2, 4], [2, 4], [2, 3], [2, 4], [2, 4],
+  [3, 5], [3, 4], [3, 5],
+  [4, 1], [4, 2],
+  [5, 1], [5, 1], [5, 2],
+] }

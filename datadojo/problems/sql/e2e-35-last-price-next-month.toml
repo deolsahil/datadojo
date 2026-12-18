@@ -15,7 +15,7 @@ Report each SKU's price on the **first day of the month**:
 
 Months are calendar months (year and month). Return `sku_id, price_date, price`. Any row order.
 """
-starter = "SELECT sku_id, price_date, price\nFROM sku\nWHERE day(price_date) = 1\n"
+starter = "SELECT * FROM sku\n"
 solution = """
 WITH firsts AS (
   SELECT sku_id, price_date, price FROM sku WHERE day(price_date) = 1

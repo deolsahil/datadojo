@@ -1,0 +1,107 @@
+title = "Database connection context manager"
+lang = "python"
+difficulty = "easy"
+pattern = "py-classes"
+lists = ["recent-interviews"]
+ordered = true   # the log is in call order
+function = "run"
+statement = """
+From a recent online assessment.
+
+Write a class `database_context_manager(username)` that works with `with`:
+- on **entering**, create a `Database()` and call its `_init_db(username)`; it returns a connection string. Return the `Database` object, so it's usable inside the `with` block;
+- on **exiting**, call `_close_db(connection_string)` with the string `_init_db` returned, **even if the block raised an error**, and don't swallow that error.
+
+The `Database` class and the `run` harness are given in the editor (don't change them). `run(username, fail)` records every call
+and returns the log, so you can check your class.
+
+- `run("robin", False)` → `["init robin", "running", "close conn-robin"]`
+"""
+starter = '''
+class Database:  # given: don't change
+    log = []
+
+    def _init_db(self, username):
+        Database.log.append(f"init {username}")
+        return f"conn-{username}"
+
+    def query(self):
+        Database.log.append("running")
+
+    def _close_db(self, conn):
+        Database.log.append(f"close {conn}")
+
+
+class database_context_manager:
+    def __init__(self, username):
+        self.username = username
+
+    # write your code here
+
+
+def run(username, fail):  # given: don't change
+    Database.log = []
+    try:
+        with database_context_manager(username) as db:
+            db.query()
+            if fail:
+                raise ValueError("query failed")
+    except ValueError:
+        Database.log.append("error raised")
+    return Database.log
+'''
+solution = '''
+class Database:  # given: don't change
+    log = []
+
+    def _init_db(self, username):
+        Database.log.append(f"init {username}")
+        return f"conn-{username}"
+
+    def query(self):
+        Database.log.append("running")
+
+    def _close_db(self, conn):
+        Database.log.append(f"close {conn}")
+
+
+class database_context_manager:
+    def __init__(self, username):
+        self.username = username
+
+    def __enter__(self):
+        self.db = Database()
+        self.conn = self.db._init_db(self.username)
+        return self.db
+
+    def __exit__(self, exc_type, exc, tb):
+        self.db._close_db(self.conn)
+        return False  # let the error propagate
+
+
+def run(username, fail):  # given: don't change
+    Database.log = []
+    try:
+        with database_context_manager(username) as db:
+            db.query()
+            if fail:
+                raise ValueError("query failed")
+    except ValueError:
+        Database.log.append("error raised")
+    return Database.log
+'''
+hints = [
+  "A context manager is any class with `__enter__` and `__exit__(self, exc_type, exc, tb)`.",
+  "`__enter__`'s return value is what `as db` receives: return the Database object.",
+  "Save the connection string on `self` in `__enter__`, so `__exit__` can pass it to `_close_db`.",
+  "`__exit__` runs even when the block raises. Return `False` (or nothing) so the error isn't swallowed.",
+]
+
+[[tests]]
+args = ["robin", false]
+
+[[tests]]
+args = ["sam", true]
+
+[[tests]]
+args = ["abcdefghijklmnopqrstuvwxyz", false]

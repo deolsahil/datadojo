@@ -13,7 +13,7 @@ Only count trips where **both the client and the driver are unbanned**. For each
 least one such trip, return `request_at` and `failure_perc`: the percentage of those trips that were cancelled
 (by either side), rounded to 2 decimal places. Any row order.
 """
-starter = "SELECT request_at, 0.0 AS failure_perc\nFROM Trips\nGROUP BY request_at\n"
+starter = "SELECT * FROM Trips\n"
 solution = """
 SELECT t.request_at,
        ROUND(100.0 * SUM(CASE WHEN t.status LIKE 'cancelled%' THEN 1 ELSE 0 END) / COUNT(*), 2) AS failure_perc

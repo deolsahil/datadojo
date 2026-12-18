@@ -14,7 +14,7 @@ players tie, the lowest `player_id` wins.
 
 Return `group_id, player_id, total_score` for the winner of every group in `players`. Any row order.
 """
-starter = "SELECT group_id, MIN(player_id) AS player_id, 0 AS total_score\nFROM players\nGROUP BY group_id\n"
+starter = "SELECT * FROM players\n"
 solution = """
 WITH s AS (
   SELECT first_player AS player_id, first_score AS score FROM matches

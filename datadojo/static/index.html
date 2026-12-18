@@ -5,7 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DataDojo</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'midnight'  /* dark until the learner picks light */</script>
+<script>
+// Browser storage belongs to one address, and DataDojo moves to the next port when 8517 is busy, where it starts empty
+// (users saw their name, chats and drafts vanish). So it is mirrored into the DataDojo folder: restored first, before
+// anything reads it (the saved copy wins), and saved again shortly after every change and when the page closes.
+(() => {
+  try {
+    const x = new XMLHttpRequest(); x.open('GET', '/api/state', false); x.send();  // synchronous: must finish before app.js reads
+    const saved = JSON.parse(x.responseText || '{}');
+    for (const k in saved) localStorage.setItem(k, saved[k]);
+  } catch (e) {}
+  const snap = () => JSON.stringify({ ...localStorage });
+  let t, off = false;
+  window.dojoStateOff = () => { off = true; clearTimeout(t); };  // switching sync folders: don't push this copy over it
+  const save = () => { if (off) return; clearTimeout(t); t = setTimeout(() => fetch('/api/state', { method: 'POST', body: snap(), keepalive: true }).catch(() => {}), 500); };
+  const set = Storage.prototype.setItem, del = Storage.prototype.removeItem, clear = Storage.prototype.clear;
+  Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (this === localStorage) save(); };
+  Storage.prototype.removeItem = function (k) { del.call(this, k); if (this === localStorage) save(); };
+  Storage.prototype.clear = function () { clear.call(this); if (this === localStorage) save(); };
+  addEventListener('pagehide', () => off || navigator.sendBeacon('/api/state', snap()));
+  save();  // first run: copy what this window already had
+})();
+document.documentElement.dataset.theme = localStorage.getItem('theme') || 'midnight'  /* dark until the learner picks light */
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- fonts load without blocking the first paint (a slow network used to leave the window blank) -->
 <link rel="stylesheet" id="font-css" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700;800&display=swap" media="print" onload="this.media='all'; this.dataset.ready=1">

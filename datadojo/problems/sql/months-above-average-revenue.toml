@@ -10,7 +10,7 @@ Table `orders(id, order_date, amount)` where `order_date` is a DATE.
 
 First compute revenue per calendar month (sum of `amount`). Then return `year`, `month` (both integers) and `revenue` for the months whose revenue is **strictly above** the average of the monthly revenues. Only months that have at least one order count toward that average.
 """
-starter = "SELECT EXTRACT(YEAR FROM order_date) AS year, EXTRACT(MONTH FROM order_date) AS month, amount AS revenue\nFROM orders\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 WITH monthly AS (
   SELECT EXTRACT(YEAR FROM order_date) AS year, EXTRACT(MONTH FROM order_date) AS month, SUM(amount) AS revenue

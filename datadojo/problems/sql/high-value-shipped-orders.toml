@@ -13,7 +13,7 @@ Return `id` and `amount` for every order that is **shipped** and has an `amount`
 
 Sort by `amount` descending; break ties by `id` ascending.
 """
-starter = "SELECT id, amount\nFROM orders\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT id, amount FROM orders
 WHERE status = 'shipped' AND amount >= 100

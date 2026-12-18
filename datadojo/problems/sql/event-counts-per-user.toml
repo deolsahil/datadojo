@@ -10,7 +10,7 @@ Table `app_events(user_id, event_type, event_at)`. `event_type` includes `view`,
 
 Return `user_id`, `views`, `clicks`, `purchases`, one row for every user that has any event. Counts with no matching events must be `0`, not NULL.
 """
-starter = "SELECT user_id, COUNT(*) AS views\nFROM app_events\nGROUP BY user_id\n"
+starter = "SELECT * FROM app_events\n"
 solution = """
 SELECT user_id,
        SUM(CASE WHEN event_type = 'view' THEN 1 ELSE 0 END) AS views,

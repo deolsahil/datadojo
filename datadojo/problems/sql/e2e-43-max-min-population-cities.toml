@@ -11,7 +11,7 @@ For each state return `state, max_population_city, max_population, min_populatio
 the least populated city and their populations. If several cities tie, pick the alphabetically first one. A state
 with one city reports it on both sides. Any row order.
 """
-starter = "SELECT state, MAX(city) AS max_population_city, MAX(population) AS max_population,\n       MIN(city) AS min_population_city, MIN(population) AS min_population\nFROM city_population\nGROUP BY state\n"
+starter = "SELECT * FROM city_population\n"
 solution = """
 WITH r AS (
   SELECT *,

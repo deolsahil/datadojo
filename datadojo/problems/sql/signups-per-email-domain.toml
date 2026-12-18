@@ -9,7 +9,7 @@ Table `users(id, email)`. Every email contains exactly one `@`, but the casing i
 
 Return `domain` (the part after the `@`, in lowercase) and `signups` (number of users with that domain).
 """
-starter = "SELECT email AS domain, COUNT(*) AS signups\nFROM users\nGROUP BY email\n"
+starter = "SELECT * FROM users\n"
 solution = """
 SELECT LOWER(SUBSTRING(email, POSITION('@' IN email) + 1)) AS domain, COUNT(*) AS signups
 FROM users

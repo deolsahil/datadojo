@@ -10,7 +10,7 @@ Table `sales(store, day, amount)` (one row per store per day).
 Return `store, day, running_total`, where `running_total` is the cumulative revenue of that
 store up to and including `day`. Order by `store, day`.
 """
-starter = "SELECT store, day, amount\nFROM sales\n"
+starter = "SELECT * FROM sales\n"
 solution = """
 SELECT store, day, SUM(amount) OVER (PARTITION BY store ORDER BY day) AS running_total
 FROM sales ORDER BY store, day

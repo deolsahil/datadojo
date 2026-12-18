@@ -10,7 +10,7 @@ be more than one, e.g. after an acquisition). There are no reporting cycles.
 Return `id, name, level` for every employee, where people with no manager are level `1`, their direct reports
 level `2`, and so on. Any row order.
 """
-starter = "SELECT id, name, CASE WHEN manager_id IS NULL THEN 1 ELSE 2 END AS level\nFROM employees\n"
+starter = "SELECT * FROM employees\n"
 solution = """
 WITH RECURSIVE chain AS (
   SELECT id, name, 1 AS level FROM employees WHERE manager_id IS NULL

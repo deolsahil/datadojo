@@ -17,7 +17,7 @@ total_amount_both`
 where the `total_amount_*` columns are the amounts spent that day by the users in each category (0 when the
 category is empty). Any row order.
 """
-starter = "SELECT spend_date, 0 AS mobile_only_users, 0 AS desktop_only_users, 0 AS both_users,\n       0 AS total_amount_mobile, 0 AS total_amount_desktop, 0 AS total_amount_both\nFROM spending\nGROUP BY spend_date\n"
+starter = "SELECT * FROM spending\n"
 solution = """
 WITH u AS (
   SELECT user_id, spend_date,

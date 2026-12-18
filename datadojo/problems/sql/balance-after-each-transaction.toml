@@ -11,7 +11,7 @@ transaction: the sum of all of that account's amounts up to and including it.
 Transactions are applied in `txn_date` order; several transactions on the same day are applied in
 `txn_id` order, so each one gets its own balance. Any row order.
 """
-starter = "SELECT txn_id, account_id, amount AS balance\nFROM transactions\n"
+starter = "SELECT * FROM transactions\n"
 solution = """
 SELECT txn_id, account_id,
        SUM(amount) OVER (PARTITION BY account_id ORDER BY txn_date, txn_id

@@ -10,7 +10,7 @@ Table `seats(seat_id, is_free)`. Seats sit in a single row, numbered by consecut
 A couple wants to sit together. Return the `seat_id` of every free seat that has **at least one free neighbour**
 (the seat directly before or after it). Order by `seat_id`.
 """
-starter = "SELECT seat_id\nFROM seats\nWHERE is_free\nORDER BY seat_id\n"
+starter = "SELECT * FROM seats\n"
 solution = """
 SELECT seat_id FROM (
   SELECT seat_id, is_free,

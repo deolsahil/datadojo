@@ -9,7 +9,7 @@ Table `logins(user_id, login_at)` where `login_at` is a TIMESTAMP. A user may lo
 
 Return `user_id` and `active_days` (number of distinct dates with a login) for users with `active_days >= 3`.
 """
-starter = "SELECT user_id, COUNT(*) AS active_days\nFROM logins\nGROUP BY user_id\n"
+starter = "SELECT * FROM logins\n"
 solution = """
 SELECT user_id, COUNT(DISTINCT CAST(login_at AS DATE)) AS active_days
 FROM logins

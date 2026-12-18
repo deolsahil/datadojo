@@ -11,7 +11,7 @@ of the two middle values. Duplicate amounts are separate orders.
 
 Try it with `ROW_NUMBER()` and `COUNT(*)` windows rather than a built-in median function. Any row order.
 """
-starter = "SELECT store_id, ROUND(AVG(amount), 2) AS median_amount\nFROM orders\nGROUP BY store_id\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 WITH r AS (
   SELECT store_id, amount,

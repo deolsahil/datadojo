@@ -12,7 +12,7 @@ Find every streak of **2 or more consecutive calendar days** on which a (supplie
 `stock_quantity` below 50. A missing day breaks the streak. Return `supplier_id, product_id,
 total_consecutive_count, first_date` (streak length and its first day), one row per streak. Any row order.
 """
-starter = "SELECT supplier_id, product_id, COUNT(*) AS total_consecutive_count, MIN(record_date) AS first_date\nFROM stock\nWHERE stock_quantity < 50\nGROUP BY supplier_id, product_id\n"
+starter = "SELECT * FROM stock\n"
 solution = """
 WITH low AS (
   SELECT supplier_id, product_id, record_date,

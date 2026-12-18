@@ -9,7 +9,7 @@ Tables `customers(id, name)` and `orders(id, customer_id, amount)`.
 
 Return `id` and `name` of each customer with **at least one** order whose `amount` is greater than 1000. Each customer appears exactly once, however many large orders they have.
 """
-starter = "SELECT c.id, c.name\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.amount > 1000\n"
+starter = "SELECT * FROM customers\n"
 solution = """
 SELECT c.id, c.name FROM customers c
 WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.amount > 1000)

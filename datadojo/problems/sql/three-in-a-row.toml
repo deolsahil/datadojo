@@ -8,7 +8,7 @@ Table `readings(id, num)`. `id` is unique and gives the order of readings (ids m
 Return `num` for every value that appears in **at least three consecutive readings** (consecutive in `id`
 order). Each qualifying value appears once in the output. Any row order.
 """
-starter = "SELECT num\nFROM readings\nGROUP BY num\nHAVING COUNT(*) >= 3\n"
+starter = "SELECT * FROM readings\n"
 solution = """
 SELECT DISTINCT num FROM (
   SELECT num,

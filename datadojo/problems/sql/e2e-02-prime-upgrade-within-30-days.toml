@@ -14,7 +14,7 @@ Consider only users who accessed Amazon Music at least once. Among them, find ho
 Return one row: `total_users` (users who accessed Music), `p_memb` (how many of those upgraded within the window),
 and `prime_members`: `p_memb / total_users * 100`, rounded to 2 decimal places. Each user counts at most once.
 """
-starter = "SELECT COUNT(*) AS total_users, 0 AS p_memb, 0.0 AS prime_members\nFROM users\n"
+starter = "SELECT * FROM users\n"
 solution = """
 WITH music AS (
   SELECT DISTINCT user_id FROM events WHERE type = 'Music'

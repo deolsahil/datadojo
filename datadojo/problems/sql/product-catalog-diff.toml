@@ -16,7 +16,7 @@ Return `product_id, change` for every product that differs between the two:
 
 Unchanged products do not appear. Any row order.
 """
-starter = "SELECT n.product_id, 'updated' AS change\nFROM catalog_new n\nJOIN catalog_old o ON o.product_id = n.product_id\nWHERE n.name <> o.name OR n.price <> o.price\n"
+starter = "SELECT * FROM catalog_old\n"
 solution = """
 SELECT COALESCE(n.product_id, o.product_id) AS product_id,
        CASE WHEN o.product_id IS NULL THEN 'added'

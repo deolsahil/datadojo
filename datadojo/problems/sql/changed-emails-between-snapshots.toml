@@ -14,7 +14,7 @@ Return the `id` of every account whose email changed. Treat these as changes:
 
 NULL in both snapshots is **not** a change.
 """
-starter = "SELECT n.id\nFROM accounts_old o\nJOIN accounts_new n ON n.id = o.id\nWHERE o.email <> n.email\n"
+starter = "SELECT * FROM accounts_old\n"
 solution = """
 SELECT n.id FROM accounts_old o
 JOIN accounts_new n ON n.id = o.id

@@ -10,7 +10,7 @@ An office logs every entry in `entries(name, address, email, floor, resources)`:
 For each person (`name`) return `name, total_visits, max_visited_floor`: the number of visits, and the floor
 they visited most often. If several floors tie for most visits, return the lowest floor number. Any row order.
 """
-starter = "SELECT name, COUNT(*) AS total_visits, MAX(floor) AS max_visited_floor\nFROM entries\nGROUP BY name\n"
+starter = "SELECT * FROM entries\n"
 solution = """
 WITH f AS (
   SELECT name, floor, COUNT(*) AS visits,

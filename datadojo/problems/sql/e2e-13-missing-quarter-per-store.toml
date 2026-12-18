@@ -11,7 +11,7 @@ Table `STORES(Store, Quarter, Amount)` holds quarterly sales; `Quarter` is one o
 Return `Store, missing_quarter` for every quarter `Q1`..`Q4` in which a store that appears in the table has no
 row. A store can be missing more than one quarter (one output row each). Any row order.
 """
-starter = "SELECT Store, MIN(Quarter) AS missing_quarter\nFROM STORES\nGROUP BY Store\n"
+starter = "SELECT * FROM STORES\n"
 solution = """
 SELECT s.Store, q.Quarter AS missing_quarter
 FROM (SELECT DISTINCT Store FROM STORES) s

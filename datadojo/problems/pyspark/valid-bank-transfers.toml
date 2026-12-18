@@ -1,0 +1,58 @@
+title = "Valid bank transfers"
+lang = "pyspark"
+difficulty = "medium"
+pattern = "spark-joins"
+lists = ["recent-interviews"]
+function = "solve"
+statement = """
+From a recent online assessment ("Bank data mining").
+
+`accounts(accountNumber, balance)` has one row per account. `transactions(fromAccountNumber, toAccountNumber, transferAmount)`
+has many rows per sender.
+
+Build `result` as the **valid transactions**, with the same three columns as `transactions`. A transaction is valid when:
+- the **sender** (`fromAccountNumber`) is a known account and `transferAmount <= ` the **sender's** balance, and
+- the **receiver** (`toAccountNumber`) is a known account.
+
+Keep duplicate transactions as they are.
+"""
+starter = """
+from pyspark.sql import functions as F
+
+# accounts and transactions are DataFrames, and spark is your SparkSession.
+# Put your answer in `result`. Prefer a function? def solve(spark, accounts, transactions): ... return it.
+result = transactions
+"""
+solution = """
+from pyspark.sql import functions as F
+
+senders = accounts.select(F.col("accountNumber").alias("fromAccountNumber"), "balance")
+receivers = accounts.select(F.col("accountNumber").alias("toAccountNumber"))
+
+result = (transactions
+          .join(senders, "fromAccountNumber")
+          .filter(F.col("transferAmount") <= F.col("balance"))
+          .join(receivers, "toAccountNumber", "left_semi")
+          .select(transactions.columns))
+"""
+hints = [
+  "Compare against the **sender's** balance: join on `fromAccountNumber`, not `toAccountNumber` (the classic bug here).",
+  "Checking that the receiver exists without adding columns is a `left_semi` join.",
+  "Finish with `.select(transactions.columns)` so the balance column doesn't leak into the answer.",
+]
+
+[[tests]]
+tables.accounts = { columns = "accountNumber STRING, balance INT", rows = [
+  ["A1", 100], ["A2", 50], ["A3", 500],
+] }
+tables.transactions = { columns = "fromAccountNumber STRING, toAccountNumber STRING, transferAmount INT", rows = [
+  ["A1", "A2", 80], ["A1", "A2", 80], ["A2", "A3", 60], ["A2", "A1", 50], ["A3", "A9", 10], ["A9", "A1", 5], ["A3", "A1", 500],
+] }
+
+[[tests]]  # comparing with the receiver's balance would let these through
+tables.accounts = { columns = "accountNumber STRING, balance INT", rows = [
+  ["P", 10], ["Q", 1000],
+] }
+tables.transactions = { columns = "fromAccountNumber STRING, toAccountNumber STRING, transferAmount INT", rows = [
+  ["P", "Q", 300], ["Q", "P", 300], ["P", "Q", 10],
+] }

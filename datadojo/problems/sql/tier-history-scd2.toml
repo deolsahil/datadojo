@@ -16,7 +16,7 @@ until the next version begins. Return `customer_id, tier, valid_from, valid_to` 
 
 A customer who goes gold, then silver, then gold again has three versions. Any row order.
 """
-starter = "SELECT customer_id, tier, MIN(snapshot_date) AS valid_from, MAX(snapshot_date) AS valid_to\nFROM tier_snapshots\nGROUP BY customer_id, tier\n"
+starter = "SELECT * FROM tier_snapshots\n"
 solution = """
 WITH c AS (
   SELECT customer_id, snapshot_date, tier,

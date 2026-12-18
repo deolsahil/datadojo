@@ -16,7 +16,7 @@ For every calendar month that has at least one order, return `month, revenue, gr
 
 Order by `month`.
 """
-starter = "SELECT DATE_TRUNC('month', order_date) AS month, SUM(amount) AS revenue, NULL AS growth_pct\nFROM orders\nGROUP BY 1\nORDER BY 1\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 WITH m AS (
   SELECT CAST(DATE_TRUNC('month', order_date) AS DATE) AS month, SUM(amount) AS revenue

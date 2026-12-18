@@ -10,7 +10,7 @@ Table `icc_world_cup(Team_1, Team_2, Winner)` has one row per match; `Winner` is
 Build the points table: for every team that played, return `team_name, matches_played, wins, losses, points`.
 A win is worth 2 points, a loss 0. Any row order.
 """
-starter = "SELECT Team_1 AS team_name, COUNT(*) AS matches_played, 0 AS wins, 0 AS losses, 0 AS points\nFROM icc_world_cup\nGROUP BY Team_1\n"
+starter = "SELECT * FROM icc_world_cup\n"
 solution = """
 WITH t AS (
   SELECT Team_1 AS team_name, Winner FROM icc_world_cup

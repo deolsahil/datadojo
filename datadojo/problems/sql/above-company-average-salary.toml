@@ -10,7 +10,7 @@ Table `employees(id, name, dept, salary)`.
 
 Return `name` and `salary` of employees whose salary is **strictly greater** than the average salary across the whole company.
 """
-starter = "SELECT name, salary\nFROM employees\n"
+starter = "SELECT * FROM employees\n"
 solution = """
 SELECT name, salary FROM employees
 WHERE salary > (SELECT AVG(salary) FROM employees)

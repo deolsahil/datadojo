@@ -14,7 +14,7 @@ For each `order_date`, count the customers who ordered that day split into two g
 A customer counts once per day, even with several orders that day. Return `order_date, new_customer,
 repeated_customer`, **ordered by `order_date`**.
 """
-starter = "SELECT order_date, COUNT(*) AS new_customer, 0 AS repeated_customer\nFROM customer_orders\nGROUP BY order_date\nORDER BY order_date\n"
+starter = "SELECT * FROM customer_orders\n"
 solution = """
 WITH f AS (
   SELECT customer_id, MIN(order_date) AS first_date FROM customer_orders GROUP BY customer_id

@@ -10,7 +10,7 @@ NULL when it has not been classified yet.
 
 Return `GenreID, GenreName` for every genre that has no movie. Any row order.
 """
-starter = "SELECT GenreID, GenreName\nFROM Genres\n"
+starter = "SELECT * FROM Movies\n"
 solution = """
 SELECT g.GenreID, g.GenreName
 FROM Genres g

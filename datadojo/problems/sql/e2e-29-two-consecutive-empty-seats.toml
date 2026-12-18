@@ -10,7 +10,7 @@ Table `bms(seat_no, is_empty)` for a single row of seats numbered by consecutive
 A couple wants a block of **exactly two** adjacent empty seats (a block of three or more empty seats does not count).
 Return `seat_no`: the first seat of every block of exactly two consecutive empty seats. Any row order.
 """
-starter = "SELECT seat_no\nFROM bms\nWHERE is_empty = 'Y'\n"
+starter = "SELECT * FROM bms\n"
 solution = """
 WITH e AS (
   SELECT seat_no, seat_no - ROW_NUMBER() OVER (ORDER BY seat_no) AS grp

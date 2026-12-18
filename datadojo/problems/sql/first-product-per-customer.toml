@@ -10,7 +10,7 @@ Return `customer_id, product` for each customer's **first** order: the one with 
 If a customer placed several orders at the same earliest timestamp, take the one with the **smallest**
 `order_id`. Exactly one row per customer. Any row order.
 """
-starter = "SELECT customer_id, MIN(product) AS product\nFROM orders\nGROUP BY customer_id\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT customer_id, product FROM (
   SELECT customer_id, product,

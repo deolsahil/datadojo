@@ -12,7 +12,7 @@ candidates tie, pick the one with the **lowest** `CandidateID`.
 
 Return `Year_date, CandidateID, VoteCount`, one row per month. Any row order.
 """
-starter = "SELECT *\nFROM Elections\n"
+starter = "SELECT * FROM Elections\n"
 solution = """
 WITH monthly AS (
   SELECT strftime(VoteDate, '%Y-%m') AS Year_date, CandidateID, COUNT(*) AS VoteCount

@@ -10,7 +10,7 @@ Tables `products(id, name)` and `sales(id, product_id, qty)`.
 
 Return `name` and `units`, the sum of `qty` across that product's sales. Products with no sales must show `units = 0` (not NULL). Sales for products not in the catalog are ignored.
 """
-starter = "SELECT p.name\nFROM products p\n"
+starter = "SELECT * FROM products\n"
 solution = """
 SELECT p.name, COALESCE(SUM(s.qty), 0) AS units
 FROM products p

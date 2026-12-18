@@ -10,7 +10,7 @@ Two emails are duplicates when they match after trimming surrounding spaces and 
 group of duplicates keep only the account with the **smallest `id`**. Return the kept rows as `id, email`, with
 `email` exactly as stored on that row. Any row order.
 """
-starter = "SELECT MIN(id) AS id, email\nFROM accounts\nGROUP BY email\n"
+starter = "SELECT * FROM accounts\n"
 solution = """
 SELECT id, email FROM (
   SELECT id, email, ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(email)) ORDER BY id) AS rn

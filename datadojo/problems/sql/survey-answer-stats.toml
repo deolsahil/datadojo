@@ -13,7 +13,7 @@ Return one row per `question_id` with:
 - `answered`: number of non-NULL scores
 - `avg_score`: average of the non-NULL scores rounded to 2 decimals, or NULL if nobody answered
 """
-starter = "SELECT question_id, COUNT(*) AS responses\nFROM responses\nGROUP BY question_id\n"
+starter = "SELECT * FROM responses\n"
 solution = """
 SELECT question_id, COUNT(*) AS responses, COUNT(score) AS answered, ROUND(AVG(score), 2) AS avg_score
 FROM responses

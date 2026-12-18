@@ -10,7 +10,7 @@ Table `employees(id, name, manager_id)`. `manager_id` refers to another row's `i
 
 Return `employee` and `manager` for **every** employee. `manager` is the manager's name, or NULL when the employee has no manager.
 """
-starter = "SELECT name AS employee\nFROM employees\n"
+starter = "SELECT * FROM employees\n"
 solution = """
 SELECT e.name AS employee, m.name AS manager
 FROM employees e

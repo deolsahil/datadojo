@@ -12,7 +12,7 @@ For **every user** return `seller_id` (the user's id) and `is_favorite_brand`: `
 sold (by `order_date`) has their favourite brand, otherwise `'No'`. Users who sold fewer than two items get `'No'`.
 Any row order.
 """
-starter = "SELECT user_id AS seller_id, 'No' AS is_favorite_brand\nFROM Users\n"
+starter = "SELECT * FROM Users\n"
 solution = """
 WITH s AS (
   SELECT seller_id, item_id,

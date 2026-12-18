@@ -10,7 +10,7 @@ inserted again later.
 Replay the log and return the current table: `id, value` for every id that exists after the last change.
 An id whose most recent change is a delete does not appear. Any row order.
 """
-starter = "SELECT id, MAX(value) AS value\nFROM changes\nWHERE op <> 'D'\nGROUP BY id\n"
+starter = "SELECT * FROM changes\n"
 solution = """
 SELECT id, value FROM (
   SELECT id, op, value, ROW_NUMBER() OVER (PARTITION BY id ORDER BY seq DESC) AS rn

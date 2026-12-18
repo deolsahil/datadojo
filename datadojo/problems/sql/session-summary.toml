@@ -12,7 +12,7 @@ gap since that user's previous pageview is **20 minutes or more**. A gap of 19:5
 Return one row per session: `user_id, session_start, session_end, pageviews` (timestamps of the first and last
 pageview, and the number of pageviews in it). Any row order.
 """
-starter = "SELECT user_id, MIN(ts) AS session_start, MAX(ts) AS session_end, COUNT(*) AS pageviews\nFROM pageviews\nGROUP BY user_id\n"
+starter = "SELECT * FROM pageviews\n"
 solution = """
 WITH f AS (
   SELECT user_id, ts,

@@ -11,7 +11,7 @@ and `MAX_SIZE`, inclusive.
 
 Return a single column `maximum_countries`: the largest number of countries any one family can live in.
 """
-starter = "SELECT COUNT(*) AS maximum_countries\nFROM COUNTRIES\n"
+starter = "SELECT * FROM FAMILIES\n"
 solution = """
 SELECT MAX(cnt) AS maximum_countries
 FROM (

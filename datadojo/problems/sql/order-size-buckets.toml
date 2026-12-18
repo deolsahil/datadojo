@@ -16,7 +16,7 @@ Return `id` and `bucket`, where `bucket` is:
 
 Every order appears exactly once.
 """
-starter = "SELECT id, amount\nFROM orders\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT id,
        CASE WHEN amount < 50 THEN 'small'

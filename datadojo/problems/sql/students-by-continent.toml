@@ -11,7 +11,7 @@ alphabetical order, top to bottom. Row *k* holds the *k*-th name of each contine
 names its cells are NULL. There are as many rows as the largest continent has students.
 Order rows by *k*.
 """
-starter = "SELECT name AS america, NULL AS asia, NULL AS europe\nFROM students\nWHERE continent = 'America'\nORDER BY name\n"
+starter = "SELECT * FROM students\n"
 solution = """
 WITH r AS (
   SELECT name, continent, ROW_NUMBER() OVER (PARTITION BY continent ORDER BY name) AS k

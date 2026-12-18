@@ -11,7 +11,7 @@ test (the same student appears once per subject).
 Return one column `percentage`: the percentage of distinct students who scored **above 90 in at least one
 subject**, out of all distinct students in the table, rounded to 2 decimal places.
 """
-starter = "SELECT ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM students), 2) AS percentage\nFROM students\nWHERE marks > 90\n"
+starter = "SELECT * FROM students\n"
 solution = """
 SELECT ROUND(100.0 * COUNT(DISTINCT CASE WHEN marks > 90 THEN studentid END) / COUNT(DISTINCT studentid), 2) AS percentage
 FROM students

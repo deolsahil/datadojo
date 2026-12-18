@@ -11,7 +11,7 @@ Table `accounts(id, email)`. Emails are already stored in lowercase.
 
 Return each `email` that belongs to **two or more** accounts, once per email.
 """
-starter = "SELECT email\nFROM accounts\n"
+starter = "SELECT * FROM accounts\n"
 solution = """
 SELECT email FROM accounts GROUP BY email HAVING COUNT(*) > 1
 """

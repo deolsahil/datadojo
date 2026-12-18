@@ -1,4 +1,22 @@
-## What's new in 0.3.9
+## What's new in 0.3.10
+
+**⚡ PySpark is fast now**
+- Spark starts in the background as soon as you open a PySpark or Spark SQL problem, and stays ready. A Run takes about a third of a second instead of 4 to 10 seconds, and the execution map opens in about a second.
+
+**☁️ Practise on more than one computer**
+- Keep your progress in a cloud folder you already use (iCloud Drive, Dropbox, OneDrive or Google Drive): open your profile and choose **Sync progress across computers**. Turn it on with the same folder on each computer and your solved problems, chats, drafts and name follow you. Nothing goes to a DataDojo server.
+- Fixed progress that seemed to vanish: your name, chats and drafts were tied to the window's address and could be lost when DataDojo started on a different port. They're now saved in your DataDojo folder too.
+
+**🧩 Recent Interview Experience**
+- A new list of questions from real recent interviews and online assessments: top countries by revenue, best movie per genre in stars (SQL), valid bank transfers (PySpark) and a database context manager (Python).
+
+**🧭 Easier to work through a list**
+- Every problem shows its **expected output** under the example input.
+- **‹ 3 / 25 ›** on a problem moves to the previous or next problem in the list you came from, and ← takes you back to that list.
+- Combine filters: pick **Medium** and **Unsolved** to see only the medium problems you haven't solved. Your filters stay when you come back from a problem.
+- SQL problems start with just `SELECT * FROM` the main table instead of a half-written query.
+
+## New in 0.3.9
 
 **🧪 Try before you submit**
 - **Run** now tries your code on the example input and shows your output next to the expected one. Nothing is graded or saved, so try as often as you like.

@@ -12,7 +12,7 @@ For every customer return their second most recent order, or their only order if
 `order_id, order_date, customer_name, product_name, sales`, ordered by `customer_name`.
 """
 ordered = true
-starter = "SELECT order_id, order_date, customer_name, product_name, sales\nFROM penultimate\nORDER BY customer_name\n"
+starter = "SELECT * FROM penultimate\n"
 solution = """
 SELECT order_id, order_date, customer_name, product_name, sales
 FROM penultimate

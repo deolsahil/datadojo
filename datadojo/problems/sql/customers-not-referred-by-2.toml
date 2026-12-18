@@ -11,7 +11,7 @@ Table `customers(id, name, referee_id)`. `referee_id` is the id of the customer 
 
 Return the `name` of every customer who was **not** referred by customer `2`. Customers with no referrer count as "not referred by 2".
 """
-starter = "SELECT name\nFROM customers\nWHERE referee_id <> 2\n"
+starter = "SELECT * FROM customers\n"
 solution = """
 SELECT name FROM customers WHERE referee_id IS NULL OR referee_id <> 2
 """

@@ -11,7 +11,7 @@ integer and seats are numbered in a single row; `is_empty` is `'Y'` or `'N'`.
 Return `seat_no` for every empty seat that belongs to a run of **3 or more consecutive empty seats**
 (consecutive seat numbers, all `'Y'`). Any row order.
 """
-starter = "SELECT seat_no\nFROM bms\nWHERE is_empty = 'Y'\n"
+starter = "SELECT * FROM bms\n"
 solution = """
 WITH e AS (
   SELECT seat_no, seat_no - ROW_NUMBER() OVER (ORDER BY seat_no) AS grp

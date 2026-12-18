@@ -11,7 +11,7 @@ Table `person(p_id, name, score)` lists people and `friend(p_id, f_id)` says `f_
 Return persons whose friends' scores add up to **more than 100**: `p_id, name, total_friends,
 total_friends_score` (number of friends and the sum of their scores). Any row order.
 """
-starter = "SELECT p_id, name, 0 AS total_friends, score AS total_friends_score\nFROM person\nWHERE score > 100\n"
+starter = "SELECT * FROM person\n"
 solution = """
 SELECT p.p_id, p.name, COUNT(*) AS total_friends, SUM(fp.score) AS total_friends_score
 FROM person p

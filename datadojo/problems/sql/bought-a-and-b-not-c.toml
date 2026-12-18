@@ -10,7 +10,7 @@ Tables `customers(id, name)` and `purchases(order_id, customer_id, product)`. `p
 
 Return `id` and `name` of customers who bought product `A` **and** product `B` and have **never** bought product `C`. Each customer appears once, even if they bought A or B many times.
 """
-starter = "SELECT c.id, c.name\nFROM customers c\n"
+starter = "SELECT * FROM customers\n"
 solution = """
 SELECT c.id, c.name FROM customers c
 WHERE EXISTS (SELECT 1 FROM purchases p WHERE p.customer_id = c.id AND p.product = 'A')

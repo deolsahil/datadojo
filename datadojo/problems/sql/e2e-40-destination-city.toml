@@ -11,7 +11,7 @@ rows are not stored in travel order.
 Return `customer, destination`: the final city of each customer's path, i.e. the `end_loc` from which that customer
 never departs. Different customers can visit the same cities. Any row order.
 """
-starter = "SELECT customer, end_loc AS destination\nFROM travel_data\n"
+starter = "SELECT * FROM travel_data\n"
 solution = """
 SELECT t.customer, t.end_loc AS destination
 FROM travel_data t

@@ -12,7 +12,7 @@ The fleet counts as running whenever **at least one** server is running, so over
 are counted once. Return `total_running_days`: the total time the fleet was running, in **full days** (total
 duration rounded down to whole days).
 """
-starter = "SELECT 0 AS total_running_days\n"
+starter = "SELECT * FROM server_sessions\n"
 solution = """
 WITH ev AS (
   SELECT server_id, session_status, status_time,

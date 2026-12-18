@@ -13,7 +13,7 @@ exactly the next calendar day after that first login.
 For each cohort date return `cohort_date, cohort_size, retained, retention_pct`, where `retention_pct` is
 `100 * retained / cohort_size` rounded to 2 decimals. Order by `cohort_date`.
 """
-starter = "SELECT login_date AS cohort_date, COUNT(DISTINCT user_id) AS cohort_size, 0 AS retained, 0 AS retention_pct\nFROM logins\nGROUP BY login_date\nORDER BY 1\n"
+starter = "SELECT * FROM logins\n"
 solution = """
 WITH f AS (
   SELECT user_id, MIN(login_date) AS cohort_date FROM logins GROUP BY user_id

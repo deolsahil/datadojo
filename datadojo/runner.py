@@ -907,5 +907,34 @@ def main(argv=None):
         json.dump(res, f, default=str)
 
 
+def worker():
+    """Stay running and keep Spark warm: one request per stdin line ("REQUEST.json<TAB>RESULT.json"), then "done" on
+    stdout. Starting Spark (a JVM) took 4-10 s per run; a warm session answers in well under a second."""
+    # replies go out on a private copy of stdout; fd 1 itself now points at stderr, so nothing else (Python prints,
+    # the JVM's own output) can be mistaken for a reply
+    proto = os.fdopen(os.dup(1), "w")
+    os.dup2(2, 1)
+    sys.stdout = sys.stderr
+    spark().range(1).count()  # warm up the JVM and the session before the first real run
+    proto.write("ready\n"); proto.flush()
+    for line in sys.stdin:
+        req, res = line.rstrip("\n").split("\t")
+        try:
+            main([req, res])
+        except BaseException as e:  # SystemExit from learner code included: the worker must survive it
+            with open(res, "w", encoding="utf-8") as f:
+                json.dump({"error": f"{type(e).__name__}: {e}"}, f)
+        try:  # the next run starts clean: settings back to the session's own (the map and learners change them)
+            s = spark()
+            s.sql("RESET")
+            s.catalog.clearCache()
+            for t in s.catalog.listTables():
+                if t.isTemporary:
+                    s.catalog.dropTempView(t.name)
+        except Exception:
+            sys.exit(1)  # Spark itself is broken: exit, and the server starts a fresh worker
+        proto.write("done\n"); proto.flush()
+
+
 if __name__ == "__main__":
-    main()
+    worker() if sys.argv[1:2] == ["--worker"] else main()

@@ -11,7 +11,7 @@ never overlap and no two share a `startDate`.
 For each user return `username, activity` for their **second most recent** activity (by `startDate`). If the
 user has only one activity, return that one. Any row order.
 """
-starter = "SELECT username, MAX(activity) AS activity\nFROM UserActivity\nGROUP BY username\n"
+starter = "SELECT * FROM UserActivity\n"
 solution = """
 SELECT username, activity
 FROM (

@@ -10,7 +10,7 @@ Table `deliveries(id, customer_id, order_date, preferred_date)`, both dates are 
 
 Return a single column `immediate_pct`: the percentage of customers whose first order was immediate, rounded to 2 decimals (e.g. 2 of 3 customers -> `66.67`).
 """
-starter = "SELECT ROUND(100.0 * AVG(CASE WHEN order_date = preferred_date THEN 1 ELSE 0 END), 2) AS immediate_pct\nFROM deliveries\n"
+starter = "SELECT * FROM deliveries\n"
 solution = """
 SELECT ROUND(100.0 * AVG(CASE WHEN d.order_date = d.preferred_date THEN 1 ELSE 0 END), 2) AS immediate_pct
 FROM deliveries d

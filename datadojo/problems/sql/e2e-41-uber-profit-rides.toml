@@ -11,7 +11,7 @@ times are `TIME` values on a single day. A driver's rides never overlap.
 A ride is a **profit ride** when it starts at the exact time and location where the same driver's previous ride (by
 `start_time`) ended. Return `ID, total_rides, profit_rides` for every driver. Any row order.
 """
-starter = "SELECT ID, COUNT(*) AS total_rides, 0 AS profit_rides\nFROM uber_profit_rides\nGROUP BY ID\n"
+starter = "SELECT * FROM uber_profit_rides\n"
 solution = """
 WITH r AS (
   SELECT *,

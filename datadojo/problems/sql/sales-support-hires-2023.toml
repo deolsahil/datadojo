@@ -14,7 +14,7 @@ Return `id` and `name` of employees who meet **all** of these:
 - hired during calendar year 2023 (Jan 1 through Dec 31, inclusive)
 - `salary` between 40000 and 60000, inclusive on both ends
 """
-starter = "SELECT id, name\nFROM employees\nWHERE dept = 'Sales'\n"
+starter = "SELECT * FROM employees\n"
 solution = """
 SELECT id, name FROM employees
 WHERE dept IN ('Sales', 'Support')

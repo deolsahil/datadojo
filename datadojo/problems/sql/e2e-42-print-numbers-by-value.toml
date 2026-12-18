@@ -11,7 +11,7 @@ Return a single column `input` in which each row's value appears as many times a
 times, `0` and negatives not at all). A value present in two rows is repeated for each row. Order by `input`.
 """
 ordered = true
-starter = "SELECT input\nFROM zepto\nORDER BY input\n"
+starter = "SELECT * FROM zepto\n"
 solution = """
 WITH RECURSIVE c AS (
   SELECT input, 1 AS k FROM zepto WHERE input >= 1

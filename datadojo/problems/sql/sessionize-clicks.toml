@@ -9,7 +9,7 @@ Table `clicks(user_id, ts)`.
 A new session starts on a user's first click, and whenever more than **30 minutes** passed since
 that user's previous click. Return `user_id, sessions` (number of sessions per user).
 """
-starter = "SELECT user_id, ts\nFROM clicks\n"
+starter = "SELECT * FROM clicks\n"
 solution = """
 SELECT user_id, SUM(new_session) AS sessions FROM (
   SELECT user_id,

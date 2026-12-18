@@ -1,0 +1,53 @@
+title = "Top 5 countries by revenue, last 12 months"
+lang = "sql"
+difficulty = "easy"
+pattern = "sql-aggregation"
+lists = ["recent-interviews"]
+ordered = true   # a ranking: the order is part of the answer
+statement = """
+From a recent data engineering interview.
+
+Tables `orders(order_id, customer_id, order_date, amount)` and `customers(customer_id, name, country)`.
+
+Return the **top 5 countries by revenue** from orders placed in the **last 12 months**, as `country, revenue`,
+highest revenue first.
+
+- Revenue is the sum of `amount`.
+- So the answer never changes as time passes, treat **today as `2026-12-15`**: the last 12 months are orders on or after `2025-12-15`.
+  In the interview you'd write `GETDATE()` / `CURRENT_DATE` instead.
+"""
+starter = "SELECT * FROM orders\n"
+solution = """
+SELECT c.country, SUM(o.amount) AS revenue
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE o.order_date >= DATE '2026-12-15' - INTERVAL 12 MONTH
+GROUP BY c.country
+ORDER BY revenue DESC
+LIMIT 5
+"""
+hints = [
+  "Join orders to customers to get each order's country.",
+  "Filter to the window first: `order_date >= DATE '2026-12-15' - INTERVAL 12 MONTH` (SQL Server: `DATEADD(MONTH, -12, ...)`).",
+  "Group by country, sum the amount, sort descending and keep 5 (`LIMIT 5`, or `TOP 5` on SQL Server).",
+]
+
+[[tests]]
+tables.customers = { columns = "customer_id INT, name STRING, country STRING", rows = [
+  [1, "Asha", "India"], [2, "Ben", "USA"], [3, "Chen", "China"], [4, "Dana", "USA"], [5, "Eli", "UK"],
+  [6, "Femi", "Nigeria"], [7, "Gita", "India"], [8, "Hugo", "France"], [9, "Ines", "Brazil"],
+] }
+tables.orders = { columns = "order_id INT, customer_id INT, order_date DATE, amount INT", rows = [
+  [101, 1, "2026-03-10", 500], [102, 7, "2026-11-30", 450], [103, 2, "2026-01-05", 300], [104, 4, "2026-06-20", 350],
+  [105, 3, "2026-02-14", 900], [106, 5, "2026-08-01", 400], [107, 6, "2026-09-09", 250], [108, 8, "2026-10-10", 200],
+  [109, 9, "2025-12-15", 150], [110, 9, "2025-12-14", 5000], [111, 8, "2024-05-01", 9000], [112, 5, "2025-01-01", 800],
+] }
+
+[[tests]]  # fewer than 5 countries in the window, and old orders that would change the ranking
+tables.customers = { columns = "customer_id INT, name STRING, country STRING", rows = [
+  [1, "Ana", "Spain"], [2, "Bo", "Sweden"], [3, "Cy", "Spain"], [4, "Di", "Chile"],
+] }
+tables.orders = { columns = "order_id INT, customer_id INT, order_date DATE, amount INT", rows = [
+  [1, 1, "2026-12-01", 100], [2, 3, "2026-07-07", 150], [3, 2, "2026-04-04", 200], [4, 4, "2025-06-30", 1000],
+  [5, 2, "2025-11-30", 700],
+] }

@@ -10,7 +10,7 @@ For each rep, show what share of their total sales amount came through each chan
 `rep, online_pct, store_pct, phone_pct`, each `100 * channel_amount / rep_total` rounded to 2 decimals.
 A channel the rep never used shows `0`. Any row order.
 """
-starter = "SELECT rep, 0 AS online_pct, 0 AS store_pct, 0 AS phone_pct\nFROM sales\nGROUP BY rep\n"
+starter = "SELECT * FROM sales\n"
 solution = """
 SELECT rep,
        ROUND(100.0 * SUM(CASE WHEN channel = 'online' THEN amount ELSE 0 END) / SUM(amount), 2) AS online_pct,

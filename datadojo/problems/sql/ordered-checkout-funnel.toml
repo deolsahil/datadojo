@@ -15,7 +15,7 @@ Count how many users reach each step **in order**:
 
 Return a single row `viewed, carted, purchased`. With no events, return one row of zeros.
 """
-starter = "SELECT\n  COUNT(DISTINCT CASE WHEN event = 'view' THEN user_id END) AS viewed,\n  COUNT(DISTINCT CASE WHEN event = 'cart' THEN user_id END) AS carted,\n  COUNT(DISTINCT CASE WHEN event = 'purchase' THEN user_id END) AS purchased\nFROM events\n"
+starter = "SELECT * FROM events\n"
 solution = """
 WITH v AS (
   SELECT user_id, MIN(ts) AS view_ts FROM events WHERE event = 'view' GROUP BY user_id

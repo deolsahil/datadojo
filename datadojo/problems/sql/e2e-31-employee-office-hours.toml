@@ -16,7 +16,7 @@ For each employee and day return `employee_id, activity_day, total_hours, produc
 
 Hours are exact decimals (90 minutes = `1.5`). Any row order.
 """
-starter = "SELECT employee_id, CAST(activity_time AS DATE) AS activity_day, 0 AS total_hours, 0 AS productive_hours\nFROM Swipes\nGROUP BY ALL\n"
+starter = "SELECT * FROM Swipes\n"
 solution = """
 WITH s AS (
   SELECT employee_id, activity_type, activity_time,

@@ -12,7 +12,7 @@ Return the rows of students who scored **above the average mark of their subject
 subject, marks, testid, testdate`. The average is the exact (fractional) mean of all marks in that subject.
 Any row order.
 """
-starter = "SELECT studentid, studentname, subject, marks, testid, testdate\nFROM students\n"
+starter = "SELECT * FROM students\n"
 solution = """
 SELECT studentid, studentname, subject, marks, testid, testdate
 FROM (SELECT *, AVG(marks) OVER (PARTITION BY subject) AS avg_marks FROM students) t

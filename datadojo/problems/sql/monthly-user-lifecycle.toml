@@ -15,7 +15,7 @@ For every calendar month in which anyone was active, classify each user active t
 Return `month, new_users, retained_users, resurrected_users`, where `month` is the first day of the month
 (a DATE). Order by `month`.
 """
-starter = "SELECT CAST(DATE_TRUNC('month', active_date) AS DATE) AS month, COUNT(DISTINCT user_id) AS new_users, 0 AS retained_users, 0 AS resurrected_users\nFROM activity\nGROUP BY 1\nORDER BY 1\n"
+starter = "SELECT * FROM activity\n"
 solution = """
 WITH um AS (
   SELECT DISTINCT user_id, CAST(DATE_TRUNC('month', active_date) AS DATE) AS month FROM activity

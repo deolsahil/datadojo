@@ -10,7 +10,7 @@ For each user, merge periods into continuous coverage: two periods belong togeth
 one starts the day right after the other ends (no unpaid day in between). Return `user_id, start_date, end_date`
 for each merged period. Any row order.
 """
-starter = "SELECT user_id, MIN(start_date) AS start_date, MAX(end_date) AS end_date\nFROM subscriptions\nGROUP BY user_id\n"
+starter = "SELECT * FROM subscriptions\n"
 solution = """
 WITH o AS (
   SELECT *, MAX(end_date) OVER (PARTITION BY user_id ORDER BY start_date, end_date

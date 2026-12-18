@@ -12,7 +12,7 @@ For every pair of different products bought in the same order, count how many or
 `pair` and `freq`, where `pair` is the two product names joined by one space, the product with the **smaller id
 first** (e.g. `'A B'`). Pairs never bought together are not listed. Any row order.
 """
-starter = "SELECT name AS pair, COUNT(*) AS freq\nFROM products_new\nGROUP BY name\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT p1.name || ' ' || p2.name AS pair, COUNT(*) AS freq
 FROM orders a

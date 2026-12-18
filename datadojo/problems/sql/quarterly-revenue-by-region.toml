@@ -10,7 +10,7 @@ Build a 2024 report with one row per region that has at least one order in 2024:
 `region, q1, q2, q3, q4`, where each column is that region's total `amount` for orders in that quarter of 2024.
 Quarters with no orders show `0`, not NULL. Orders from other years are ignored. Any row order.
 """
-starter = "SELECT region, SUM(amount) AS q1, 0 AS q2, 0 AS q3, 0 AS q4\nFROM orders\nGROUP BY region\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT region,
        SUM(CASE WHEN MONTH(order_date) BETWEEN 1 AND 3 THEN amount ELSE 0 END) AS q1,

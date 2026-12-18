@@ -10,7 +10,7 @@ Tables `customers(id, name)` and `orders(id, customer_id, amount)`.
 
 Return `order_id`, `customer_name`, `amount` for every order whose `customer_id` matches a customer. Orders pointing at a customer that does not exist (deleted accounts) are left out. Customers without orders do not appear.
 """
-starter = "SELECT o.id AS order_id, o.amount\nFROM orders o\n"
+starter = "SELECT * FROM customers\n"
 solution = """
 SELECT o.id AS order_id, c.name AS customer_name, o.amount
 FROM orders o

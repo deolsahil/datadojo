@@ -9,7 +9,7 @@ Table `subscriptions(id, user_id, start_date, end_date)`, both DATEs. `end_date`
 
 Return `id` and `days`, the number of days from `start_date` to `end_date` (end minus start, so Jan 1 to Jan 3 is 2). For active subscriptions, measure up to the report date **2024-12-31** instead. Sort is not required.
 """
-starter = "SELECT id, end_date - start_date AS days\nFROM subscriptions\n"
+starter = "SELECT * FROM subscriptions\n"
 solution = """
 SELECT id, DATE_DIFF('day', start_date, COALESCE(end_date, DATE '2024-12-31')) AS days
 FROM subscriptions

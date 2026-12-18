@@ -11,7 +11,7 @@ Return each customer's current address as `customer_id, address`: the row with t
 Two updates can share the same `updated_at`; then the one with the **larger** `update_id` wins.
 Exactly one row per customer. Any row order.
 """
-starter = "SELECT customer_id, MAX(address) AS address\nFROM address_updates\nGROUP BY customer_id\n"
+starter = "SELECT * FROM address_updates\n"
 solution = """
 SELECT customer_id, address FROM (
   SELECT customer_id, address,

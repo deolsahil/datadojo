@@ -12,7 +12,7 @@ For each subject, find the second highest and the second lowest **distinct** mar
 students who got either of those marks: `studentid, studentname, subject, marks, testid, testdate`. If several
 students share such a mark, return all of them; a row qualifying both ways appears once. Any row order.
 """
-starter = "SELECT studentid, studentname, subject, marks, testid, testdate\nFROM students\n"
+starter = "SELECT * FROM students\n"
 solution = """
 SELECT studentid, studentname, subject, marks, testid, testdate
 FROM (

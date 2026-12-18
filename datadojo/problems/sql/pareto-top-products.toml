@@ -12,7 +12,7 @@ revenue (the product that crosses 80% is included).
 Return `product_id, revenue, cum_pct` where `cum_pct` is the running total as a percent of all revenue,
 rounded to 2 decimals. Any row order.
 """
-starter = "SELECT product_id, revenue, 0 AS cum_pct\nFROM product_revenue\n"
+starter = "SELECT * FROM product_revenue\n"
 solution = """
 WITH c AS (
   SELECT product_id, revenue,

@@ -11,7 +11,7 @@ first row of each block; the rows below it have a NULL `category` and belong to 
 Return `category, brand_name` for every row, with each NULL `category` filled with the most recent non-NULL category
 at or before that row (by `id`). Rows before the first non-NULL category stay NULL. Any row order.
 """
-starter = "SELECT category, brand_name\nFROM brands\n"
+starter = "SELECT * FROM brands\n"
 solution = """
 WITH g AS (
   SELECT *, COUNT(category) OVER (ORDER BY id) AS grp

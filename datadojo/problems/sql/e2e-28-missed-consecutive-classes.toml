@@ -12,7 +12,7 @@ Classes are not held every calendar day, so "consecutive" means consecutive **cl
 Find every streak of **more than 3** consecutive missed classes. Return `StudentID, start_date, end_date, missed_days`
 (first and last missed class of the streak and its length). A student can have several qualifying streaks. Any row order.
 """
-starter = "SELECT StudentID, MIN(ClassDate) AS start_date, MAX(ClassDate) AS end_date, COUNT(*) AS missed_days\nFROM Attendance\nWHERE IsPresent = 0\nGROUP BY StudentID\n"
+starter = "SELECT * FROM Attendance\n"
 solution = """
 WITH t AS (
   SELECT *,

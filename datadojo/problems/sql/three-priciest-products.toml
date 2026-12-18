@@ -10,7 +10,7 @@ Table `products(id, name, price)`.
 
 Return `id`, `name`, `price` for the 3 highest-priced products, most expensive first. If prices tie, the lower `id` wins the spot (and is listed first). If there are fewer than 3 products, return all of them.
 """
-starter = "SELECT id, name, price\nFROM products\n"
+starter = "SELECT * FROM products\n"
 solution = """
 SELECT id, name, price FROM products
 ORDER BY price DESC, id

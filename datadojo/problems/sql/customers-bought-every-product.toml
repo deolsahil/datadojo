@@ -10,7 +10,7 @@ Tables `catalog(product_id)` (one row per current product) and `purchases(custom
 
 Return the `customer_id` of each customer who has purchased every product in `catalog` at least once. If `catalog` is empty, return nobody.
 """
-starter = "SELECT DISTINCT customer_id\nFROM purchases\n"
+starter = "SELECT * FROM catalog\n"
 solution = """
 SELECT p.customer_id
 FROM purchases p

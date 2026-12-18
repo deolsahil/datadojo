@@ -10,7 +10,7 @@ Table `customers(id, mobile, home_phone, email)`. Any of the three contact colum
 
 Return `id` and `contact`: the `mobile` if present, otherwise the `home_phone`, otherwise the `email`, otherwise the text `'none'`.
 """
-starter = "SELECT id, mobile AS contact\nFROM customers\n"
+starter = "SELECT * FROM customers\n"
 solution = """
 SELECT id, COALESCE(mobile, home_phone, email, 'none') AS contact FROM customers
 """

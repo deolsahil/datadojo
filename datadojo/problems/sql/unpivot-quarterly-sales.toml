@@ -9,7 +9,7 @@ sale that quarter; `0` means it was on sale and sold nothing.
 Reshape it into long form: `product, quarter, amount` with `quarter` one of `'Q1'`, `'Q2'`, `'Q3'`, `'Q4'`.
 Leave out NULL cells, but keep zeros. Any row order.
 """
-starter = "SELECT product, 'Q1' AS quarter, q1 AS amount\nFROM sales_wide\n"
+starter = "SELECT * FROM sales_wide\n"
 solution = """
 SELECT product, 'Q1' AS quarter, q1 AS amount FROM sales_wide WHERE q1 IS NOT NULL
 UNION ALL SELECT product, 'Q2', q2 FROM sales_wide WHERE q2 IS NOT NULL

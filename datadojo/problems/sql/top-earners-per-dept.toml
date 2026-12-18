@@ -10,7 +10,7 @@ Return `dept, name, salary` for employees whose salary is among the **top 2 dist
 in their department. Ties share a rank, so a department can return more than 2 people.
 Any row order.
 """
-starter = "SELECT dept, name, salary\nFROM employees\n"
+starter = "SELECT * FROM employees\n"
 solution = """
 SELECT dept, name, salary FROM (
   SELECT *, DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rk FROM employees

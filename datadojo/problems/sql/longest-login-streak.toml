@@ -9,7 +9,7 @@ Table `logins(user_id, day)`. A user can log in several times on the same day.
 For each user return `user_id, longest_streak`: the longest run of consecutive calendar days
 with at least one login.
 """
-starter = "SELECT user_id, day\nFROM logins\n"
+starter = "SELECT * FROM logins\n"
 solution = """
 WITH d AS (SELECT DISTINCT user_id, day FROM logins),
 g AS (SELECT user_id, day - CAST(ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY day) AS INT) AS grp FROM d)

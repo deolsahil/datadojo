@@ -10,7 +10,7 @@ Tables `customers(id, name)` and `orders(id, customer_id, order_date)` where `or
 
 Return `name` and `orders_2024`, the number of that customer's orders dated in calendar year 2024. **Every** customer appears; customers with no 2024 orders show 0.
 """
-starter = "SELECT c.name\nFROM customers c\n"
+starter = "SELECT * FROM customers\n"
 solution = """
 SELECT c.name, COUNT(o.id) AS orders_2024
 FROM customers c

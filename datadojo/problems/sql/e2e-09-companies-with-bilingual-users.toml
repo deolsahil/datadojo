@@ -10,7 +10,7 @@ Table `company_users(company_id, user_id, language)` lists the languages each us
 Find companies that have **at least two users who speak both English and German**. Return `company_id` and
 `no_of_both_language_users` (how many such users the company has). Any row order.
 """
-starter = "SELECT company_id, COUNT(DISTINCT user_id) AS no_of_both_language_users\nFROM company_users\nGROUP BY company_id\n"
+starter = "SELECT * FROM company_users\n"
 solution = """
 SELECT company_id, COUNT(*) AS no_of_both_language_users
 FROM (

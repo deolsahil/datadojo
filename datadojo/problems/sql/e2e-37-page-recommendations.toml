@@ -11,7 +11,7 @@ is a friend of `user_id`. `likes` may contain duplicate rows.
 Recommend to each user every page liked by at least one of their friends that the user does not already like. Return
 distinct `user_id, page_id` pairs. Users who like no pages still get recommendations. Any row order.
 """
-starter = "SELECT f.user_id, l.page_id\nFROM friends f\nJOIN likes l ON l.user_id = f.friend_id\n"
+starter = "SELECT * FROM friends\n"
 solution = """
 SELECT DISTINCT f.user_id, l.page_id
 FROM friends f

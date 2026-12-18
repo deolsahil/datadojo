@@ -10,7 +10,7 @@ Table `orders(id, customer_id, amount, status)`, `status` one of `completed`, `r
 
 Return `customer_id` and `total_spent` (sum of `amount` over that customer's completed orders) for customers whose `total_spent` is **greater than 500**. Refunded and pending orders don't count toward the total.
 """
-starter = "SELECT customer_id, SUM(amount) AS total_spent\nFROM orders\nGROUP BY customer_id\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT customer_id, SUM(amount) AS total_spent
 FROM orders

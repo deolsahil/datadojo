@@ -10,7 +10,7 @@ Table `Ameriprise_LLC(teamID, memberID, Criteria1, Criteria2)`; the criteria col
 A member qualifies when they meet both criteria **and** their team has at least two members who meet both criteria.
 Return every row as `teamID, memberID, Criteria1, Criteria2, qualify`, where `qualify` is `'Y'` or `'N'`. Any row order.
 """
-starter = "SELECT *, 'N' AS qualify\nFROM Ameriprise_LLC\n"
+starter = "SELECT * FROM Ameriprise_LLC\n"
 solution = """
 SELECT teamID, memberID, Criteria1, Criteria2,
        CASE WHEN Criteria1 = 'Y' AND Criteria2 = 'Y'

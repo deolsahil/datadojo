@@ -17,7 +17,7 @@ Return `department_id, avg_dept_salary, no_of_employees, total_dept_salary, comp
 Round both averages to 2 decimals. Order by `department_id`.
 """
 ordered = true
-starter = "SELECT department_id, AVG(salary) AS avg_dept_salary, COUNT(*) AS no_of_employees,\n       SUM(salary) AS total_dept_salary, AVG(salary) AS company_avg_salary\nFROM PayPal_salary\nGROUP BY department_id\nORDER BY department_id\n"
+starter = "SELECT * FROM PayPal_salary\n"
 solution = """
 WITH d AS (
   SELECT department_id, AVG(salary) AS avg_salary, COUNT(*) AS n, SUM(salary) AS total

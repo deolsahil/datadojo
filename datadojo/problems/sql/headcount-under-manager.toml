@@ -9,7 +9,7 @@ For every employee who manages at least one person, return `id, name, headcount`
 report to them **directly or indirectly** (reports of reports, all the way down). Employees with no reports
 do not appear. Any row order.
 """
-starter = "SELECT m.id, m.name, COUNT(*) AS headcount\nFROM employees m\nJOIN employees e ON e.manager_id = m.id\nGROUP BY m.id, m.name\n"
+starter = "SELECT * FROM employees\n"
 solution = """
 WITH RECURSIVE under AS (
   SELECT manager_id AS boss, id AS report FROM employees WHERE manager_id IS NOT NULL

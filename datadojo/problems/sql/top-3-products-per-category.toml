@@ -13,7 +13,7 @@ Use standard competition ranking: products with equal revenue share a rank, and 
 (revenues 50, 50, 40 are ranked 1, 1, 3). So a category may return more than three products,
 or fewer. Any row order.
 """
-starter = "SELECT p.category, p.name, s.quantity * s.unit_price AS revenue, 1 AS rnk\nFROM products p\nJOIN sales s ON s.product_id = p.product_id\n"
+starter = "SELECT * FROM products\n"
 solution = """
 WITH rev AS (
   SELECT p.category, p.name, SUM(s.quantity * s.unit_price) AS revenue

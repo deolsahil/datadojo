@@ -9,7 +9,7 @@ Table `order_items(order_id, product_id, qty)`. A product can appear in many ord
 
 Return one row per `product_id` that appears with `qty > 0` at least once. Each product must appear **only once** in the output.
 """
-starter = "SELECT product_id\nFROM order_items\n"
+starter = "SELECT * FROM order_items\n"
 solution = """
 SELECT DISTINCT product_id FROM order_items WHERE qty > 0
 """

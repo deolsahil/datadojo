@@ -17,7 +17,7 @@ student's mark on the previous row (NULL for their first row) and `status` is:
 
 Any row order.
 """
-starter = "SELECT studentid, studentname, subject, marks, testid, testdate, NULL AS previous_marks, 'Previous Marks Not Present' AS status\nFROM students\n"
+starter = "SELECT * FROM students\n"
 solution = """
 SELECT *,
        CASE WHEN previous_marks IS NULL THEN 'Previous Marks Not Present'

@@ -10,7 +10,7 @@ Table `emp(emp_id, emp_name, department_id, salary, manager_id, emp_age)` lists 
 Return the departments whose average salary is **lower than the average salary of all employees in every other
 department combined** (all employees not in that department). Output `department_id, average_salary`. Any row order.
 """
-starter = "SELECT department_id, AVG(salary) AS average_salary\nFROM emp\nGROUP BY department_id\n"
+starter = "SELECT * FROM emp\n"
 solution = """
 SELECT department_id, AVG(salary) AS average_salary
 FROM emp e1

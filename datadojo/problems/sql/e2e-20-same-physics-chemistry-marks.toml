@@ -10,7 +10,7 @@ Table `exams(student_id, subject, marks)` has at most one row per student and su
 Return `student_id, marks` for students who took both Physics and Chemistry and scored the **same marks in
 both**. Other subjects must be ignored. Any row order.
 """
-starter = "SELECT student_id, marks\nFROM exams\nGROUP BY student_id, marks\nHAVING COUNT(*) >= 2\n"
+starter = "SELECT * FROM exams\n"
 solution = """
 SELECT p.student_id, p.marks
 FROM exams p

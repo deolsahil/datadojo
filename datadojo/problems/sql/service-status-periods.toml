@@ -11,7 +11,7 @@ Some days were not recorded.
 Collapse the log into periods: a period is a maximal run of **consecutive calendar days** that all have the same
 state. A missing day ends a period. Return `state, start_day, end_day`, ordered by `start_day`.
 """
-starter = "SELECT state, MIN(day) AS start_day, MAX(day) AS end_day\nFROM daily_status\nGROUP BY state\nORDER BY start_day\n"
+starter = "SELECT * FROM daily_status\n"
 solution = """
 WITH g AS (
   SELECT day, state,

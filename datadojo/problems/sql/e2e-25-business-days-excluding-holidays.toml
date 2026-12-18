@@ -13,7 +13,7 @@ listed more than once in `holidays` still counts once.
 
 Return `ticket_id, create_date, resolved_date, days_difference`. Any row order.
 """
-starter = "SELECT ticket_id, create_date, resolved_date,\n       date_diff('day', create_date, resolved_date) AS days_difference\nFROM tickets\n"
+starter = "SELECT * FROM tickets\n"
 solution = """
 WITH days AS (
   SELECT ticket_id, CAST(unnest(generate_series(create_date, resolved_date, INTERVAL 1 DAY)) AS DATE) AS d

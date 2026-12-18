@@ -9,7 +9,7 @@ Tables `customers(id, birth_date)` and `orders(id, customer_id, order_date)`, al
 
 Return `order_id` and `age_at_order`. A customer turns a year older **on** their birthday: born 2000-06-15, they are 23 on 2024-06-14 and 24 on 2024-06-15. Nobody in the data is born on Feb 29. Every order has a matching customer.
 """
-starter = "SELECT o.id AS order_id, EXTRACT(YEAR FROM o.order_date) - EXTRACT(YEAR FROM c.birth_date) AS age_at_order\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\n"
+starter = "SELECT * FROM customers\n"
 solution = """
 SELECT o.id AS order_id,
        EXTRACT(YEAR FROM o.order_date) - EXTRACT(YEAR FROM c.birth_date)

@@ -10,7 +10,7 @@ Table `orders(id, order_date, amount)` where `order_date` is a DATE.
 
 Return `month_start` (the first day of the order's month, as a **DATE**), `orders` (count) and `revenue` (sum of `amount`), one row per month that has orders.
 """
-starter = "SELECT order_date AS month_start, COUNT(*) AS orders, SUM(amount) AS revenue\nFROM orders\nGROUP BY order_date\n"
+starter = "SELECT * FROM orders\n"
 solution = """
 SELECT CAST(DATE_TRUNC('month', order_date) AS DATE) AS month_start, COUNT(*) AS orders, SUM(amount) AS revenue
 FROM orders

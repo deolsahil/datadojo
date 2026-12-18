@@ -26,7 +26,7 @@ def main():
     use_system_certificates()
     if sys.argv[1:2] == ["--runner"]:
         from datadojo import runner
-        return runner.main(sys.argv[2:])
+        return runner.worker() if sys.argv[2:3] == ["--worker"] else runner.main(sys.argv[2:])
 
     from http.server import ThreadingHTTPServer
     from datadojo.__main__ import free_port

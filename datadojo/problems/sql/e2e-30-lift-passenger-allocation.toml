@@ -13,7 +13,7 @@ including them, is at most the lift's `Capacity`; once someone does not fit, nob
 Return `ID, Passengers`, where `Passengers` lists the boarded names in boarding order joined by `', '`. Lifts where
 nobody boards are omitted. Any row order.
 """
-starter = "SELECT ID, '' AS Passengers\nFROM LIFT\n"
+starter = "SELECT * FROM LIFT\n"
 solution = """
 WITH c AS (
   SELECT l.ID, l.Capacity, p.Name, p.Weight,

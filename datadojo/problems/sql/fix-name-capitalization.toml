@@ -10,7 +10,7 @@ Table `contacts(id, name)`. Each name is a single word of letters only, at least
 
 Return `id` and `name` with the name rewritten so that the **first letter is uppercase** and **all other letters are lowercase**.
 """
-starter = "SELECT id, name\nFROM contacts\n"
+starter = "SELECT * FROM contacts\n"
 solution = """
 SELECT id, UPPER(SUBSTRING(name, 1, 1)) || LOWER(SUBSTRING(name, 2)) AS name FROM contacts
 """
