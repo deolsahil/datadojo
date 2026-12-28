@@ -1,4 +1,10 @@
-## What's new in 0.3.10
+## What's new in 0.3.11
+
+**🔒 Security fix: please update**
+- While DataDojo was open, a website you visited in your browser could send code to DataDojo and have it run on your computer. DataDojo now only accepts requests from its own window, so other websites are refused.
+- There's no sign this was ever used, but every earlier version is affected, so update now.
+
+## New in 0.3.10
 
 **⚡ PySpark is fast now**
 - Spark starts in the background as soon as you open a PySpark or Spark SQL problem, and stays ready. A Run takes about a third of a second instead of 4 to 10 seconds, and the execution map opens in about a second.

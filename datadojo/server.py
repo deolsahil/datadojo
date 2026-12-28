@@ -1007,7 +1007,20 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         self._safely(self._post)
 
+    def _from_datadojo(self):
+        """Only DataDojo's own page may use this server. Without this, any website open in the learner's browser could
+        POST code to /api/try or /api/run and run it on their computer (a page can send such a request without
+        reading the reply). Host blocks DNS rebinding (a site's own name re-pointed at 127.0.0.1); Origin blocks
+        requests a different site's page sends. Browsers always send Origin on cross-site POSTs; tools like curl
+        send none and are allowed (they already run as the learner)."""
+        port = self.server.server_address[1]
+        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        origin = self.headers.get("Origin")
+        return self.headers.get("Host") in hosts and (origin is None or origin in {f"http://{h}" for h in hosts})
+
     def _safely(self, handler):
+        if not self._from_datadojo():
+            return self.send_json({"error": "forbidden: requests must come from DataDojo itself"}, 403)
         try:
             handler()
         except (BrokenPipeError, ConnectionResetError):
@@ -1165,8 +1178,6 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(interview.transcribe(self.rfile.read(n), suffix))
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "{}")
         if self.path == "/api/state":  # the page's own storage, mirrored (see index.html)
-            if self.headers.get("Origin") not in (None, f"http://{self.headers.get('Host')}"):
-                return self.send_json({"error": "forbidden"}, 403)  # only DataDojo's own page may overwrite it
             if not isinstance(body, dict) or not all(isinstance(v, str) for v in body.values()):
                 return self.send_json({"error": "bad state"}, 400)
             f = state_file()
@@ -1175,8 +1186,6 @@ class Handler(SimpleHTTPRequestHandler):
             tmp.replace(f)
             return self.send_json({"ok": True})
         if self.path == "/api/sync":  # turn progress sync on (a folder) or off (null)
-            if self.headers.get("Origin") not in (None, f"http://{self.headers.get('Host')}"):
-                return self.send_json({"error": "forbidden"}, 403)
             return self.send_json(set_sync(body.get("folder")))
         if self.path == "/api/setup/save":
             cur = llm.load()
