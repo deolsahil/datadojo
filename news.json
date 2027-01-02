@@ -1,0 +1,1187 @@
+{
+ "updated": "2027-01-02T18:24:22+00:00",
+ "sources": {
+  "Anthropic": "ok",
+  "OpenAI": "ok",
+  "Google DeepMind": "ok",
+  "Google Research": "ok",
+  "Hugging Face": "ok",
+  "AWS Machine Learning": "ok",
+  "NVIDIA": "ok",
+  "Databricks": "ok",
+  "Snowflake": "ok",
+  "The Quantum Insider": "ok"
+ },
+ "items": [
+  {
+   "title": "Hybrid Quantum Sensor Improves Detection of Magnetic Field Strength And Direction",
+   "url": "https://thequantuminsider.com/2027/01/01/hybrid-quantum-sensor-improves-detection-of-magnetic-field-strength-and-direction/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2027-01-01T20:09:00+00:00",
+   "summary": "Insider Brief Hebrew University of Jerusalem researchers developed a hybrid sensor combining diamond defects and rubidium vapor to improve measurements of magnetic field strength and direction. Laboratory tests showed the hybrid system roughly doubled sensitivity to magnetic\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Reduce block storage costs with Amazon EBS Adaptive Volumes and AWS Transform",
+   "url": "https://aws.amazon.com/blogs/machine-learning/reduce-block-storage-costs-with-amazon-ebs-adaptive-volumes-and-aws-transform/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-31T17:56:15+00:00",
+   "summary": "Amazon EBS Adaptive Volumes (gp3a and io2a) bill storage on the data you store, not the capacity you provision, so migrated volumes can keep their on-premises sizes without paying for empty space. AWS Transform recommends the right EBS volume type for each workload during a\u2026",
+   "pinned": false
+  },
+  {
+   "title": "French National Quantum Update: December 2026",
+   "url": "https://thequantuminsider.com/2026/12/31/french-national-quantum-update-december-2026/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-31T10:01:14+00:00",
+   "summary": "Executive Summary France\u2019s quantum sector closed 2026 on a strong note, with French companies announcing \u20ac163 million in new financing in December and the government committing another \u20ac108 million to the development of quantum computers. The month also saw France raise its\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Hong Kong PolyU Establishes 150-Kilometer Quantum Encryption Network",
+   "url": "https://thequantuminsider.com/2026/12/31/hong-kong-polyu-establishes-150-kilometer-quantum-encryption-network/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-31T09:48:45+00:00",
+   "summary": "Insider Brief Hong Kong Polytechnic University (PolyU) established a 150-kilometer quantum chip-based encryption network spanning eastern and western Hong Kong in collaboration with China Mobile Hong Kong and Hong Kong Broadband Network. Powered by 6.7 GHz quantum chips, the\u2026",
+   "pinned": false
+  },
+  {
+   "title": "U.S. Government Offers Join Follow-Up Statement on Post-Quantum Cryptography",
+   "url": "https://thequantuminsider.com/2026/12/31/u-s-government-offers-join-follow-up-statement-on-post-quantum-cryptography/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-31T09:36:35+00:00",
+   "summary": "Insider Brief The U.S. government issued updated guidance urging the private sector to accelerate migration to post-quantum cryptography (PQC) following mathematical discoveries at U.S. frontier SI labs that threaten some traditional public-key encryption methods. Officials\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
+   "url": "https://huggingface.co/blog/agentic-resource-discovery",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-31T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Amazon SageMaker Optimized Generative AI inference recommendations are now available on your Amazon SageMaker HyperPod clusters",
+   "url": "https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-30T23:30:18+00:00",
+   "summary": "Amazon SageMaker AI inference recommendations now run on your Amazon SageMaker HyperPod clusters. A recommendation job benchmarks candidate serving configurations on a node it adds to your cluster, against your own traffic, and returns a ranked, deployment-ready Kubernetes\u2026",
+   "pinned": false
+  },
+  {
+   "title": "How Senpex built a logistics MCP server on Amazon Bedrock AgentCore",
+   "url": "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-30T19:26:23+00:00",
+   "summary": "Senpex, a last-mile delivery platform across the US and Canada, built a self-serve logistics agent on Amazon Bedrock AgentCore. Dispatchers now query live operational data in plain language, often in under 60 seconds, and driver performance reports generate automatically. See\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Dropbox transforms product launch process with AWS Quick",
+   "url": "https://aws.amazon.com/blogs/machine-learning/dropbox-transforms-product-launch-process-with-aws-quick/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-30T16:32:47+00:00",
+   "summary": "Learn how Dropbox used AWS Quick to automate product launch readiness. The Launch Readiness Content Orchestration Platform (LRCOP) replaces a 40-hour manual process of compiling release notes, FAQs, and support guides from more than 20 systems with an AI pipeline built on AWS\u2026",
+   "pinned": false
+  },
+  {
+   "title": "From first sign-in to working app: AWS Quick User Group \u2013 Bengaluru",
+   "url": "https://aws.amazon.com/blogs/machine-learning/from-first-sign-in-to-working-app-aws-quick-user-group-bengaluru/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-30T16:30:52+00:00",
+   "summary": "Recap of the first AWS Quick User Group meetup in India and the APAC region, held in Bengaluru on October 13, 2026. Ninety-nine attendees, most seeing agentic AI for the first time, each built a working app in one afternoon. See how a consultant uses AWS Quick each week, what\u2026",
+   "pinned": false
+  },
+  {
+   "title": "The Quantum Insider\u2019s Seven Predictions for 2027",
+   "url": "https://thequantuminsider.com/2026/12/30/the-quantum-insiders-seven-predictions-for-2027/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-30T13:14:38+00:00",
+   "summary": "Uncertainty is at the very heart of quantum mechanics. The more precisely we know a particle\u2019s position, the less precisely we can know its momentum. And vice versa. It\u2019s a pretty good analogy for trying to predict future trends in the quantum industry. We can see trends \u2014 the\u2026",
+   "pinned": false
+  },
+  {
+   "title": "European Commission Awards \u20ac25 Million Contract to Test Quantum Key Distribution in Space",
+   "url": "https://thequantuminsider.com/2026/12/30/european-commission-awards-e25-million-contract-to-test-quantum-key-distribution-in-space/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-30T09:53:55+00:00",
+   "summary": "Insider Brief The European Commission awarded a \u20ac25 million contract to a Thales Alenia Space-led consortium to test quantum key distribution (QKD) technology aboard a microsatellite. The 42-month pilot mission is part of the EU\u2019s IRIS\u00b2 secure connectivity program and aims to\u2026",
+   "pinned": false
+  },
+  {
+   "title": "UC San Diego to Lead $6 Million Statewide Quantum Computing Initiative",
+   "url": "https://thequantuminsider.com/2026/12/30/uc-san-diego-to-lead-6-million-statewide-quantum-computing-initiative/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-30T09:30:12+00:00",
+   "summary": "Insider Brief UC San Diego received $6 million to establish the Quantum California Innovation Center as part of California\u2019s $30 million statewide investment in quantum science and technology. Based at UC San Diego\u2019s Qualcomm Institute, the center will expand access to quantum\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Confidently plan your migration to the Databricks Lakehouse with Genie Migrate Assessment, now generally available",
+   "url": "https://www.databricks.com/blog/confidently-plan-your-migration-databricks-lakehouse-genie-migrate-assessment-now-generally",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-29T20:22:38+00:00",
+   "summary": "Migrating from a legacy data warehouse requires teams to navigate years of accumulated tables, views, stored procedures...",
+   "pinned": false
+  },
+  {
+   "title": "Quantum computer errors are down to five in a million. Will they ever reach zero?",
+   "url": "https://thequantuminsider.com/2026/12/29/quantum-computer-errors-are-down-to-five-in-a-million-will-they-ever-reach-zero/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-29T17:44:02+00:00",
+   "summary": "Insider brief In October, Quantinuum reported about five errors per million on its Helios quantum computer. For the long calculations companies are planning, that\u2019s still far too many. Some errors come from outside the machine: cosmic rays hit one set of test qubits about every\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Reuse Layer: What compounds when AI engineers leave the room",
+   "url": "https://aws.amazon.com/blogs/machine-learning/reuse-layer-what-compounds-when-ai-engineers-leave-the-room/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-29T16:52:04+00:00",
+   "summary": "When forward-deployed AI engineers rotate off, the prompts, pipelines, and reviews they tuned leave with them. This post lays out the architecture of a Reuse Layer, a governed catalog that ingests, enriches, and surfaces validated building blocks by intent, so both engineers and\u2026",
+   "pinned": false
+  },
+  {
+   "title": "No human, no browser, no problem: governed model access with Amazon Bedrock AgentCore",
+   "url": "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-29T16:50:05+00:00",
+   "summary": "Coding agents increasingly run unattended, with no human present to complete a browser sign-in. This post shows how to give each agent its own short-lived, revocable machine identity and governed access to models through Amazon Bedrock AgentCore gateway inference targets, using\u2026",
+   "pinned": false
+  },
+  {
+   "title": "How a global trading firm runs real-time dashboards on 100x more data",
+   "url": "https://www.databricks.com/blog/how-global-trading-firm-runs-real-time-dashboards-100x-more-data",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-29T14:33:44+00:00",
+   "summary": "For a proprietary trading firm, dashboards are the main way to see, minute by minute,...",
+   "pinned": false
+  },
+  {
+   "title": "Israel Launches Regulatory Sandbox for Quantum Technologies in Finance",
+   "url": "https://thequantuminsider.com/2026/12/29/israel-launches-regulatory-sandbox-for-quantum-technologies-in-finance/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-29T12:33:47+00:00",
+   "summary": "Insider Brief The Israel Innovation Authority and the Bank of Israel launched a joint regulatory sandbox to help Israeli companies test quantum computing and quantum security technologies in a controlled financial environment. Pilot projects will focus on testing post-quantum\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Error-Correction Method Cuts Impact of Atom Loss in Quantum Computing Simulations",
+   "url": "https://thequantuminsider.com/2026/12/29/error-correction-method-cuts-impact-of-atom-loss-in-quantum-computing-simulations/",
+   "source": "The Quantum Insider",
+   "category": "quantum",
+   "date": "2026-12-29T09:22:55+00:00",
+   "summary": "Insider Brief Researchers developed an error-correction algorithm that reduced logical error rates by up to 78 times in simulations of neutral-atom quantum computers where atom loss was the sole source of error. The algorithm improves decoding accuracy by accounting for the\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Deconstructing Lakebase",
+   "url": "https://www.databricks.com/blog/deconstructing-lakebase",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-28T23:23:59+00:00",
+   "summary": "This post is adapted from this talk at PGConf.EU 2026. Databricks Lakebase is a fully...",
+   "pinned": false
+  },
+  {
+   "title": "How WEX built a shared, identity-aware MCP Gateway for people and agents with Amazon Bedrock AgentCore",
+   "url": "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-28T18:05:17+00:00",
+   "summary": "How WEX and AWS Professional Services built a shared, identity-aware Model Context Protocol (MCP) gateway on Amazon Bedrock AgentCore. It gives nearly 6,500 people and a growing number of AI agents governed, Okta-authenticated access to enterprise systems like Jira, GitHub, and\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Introducing Amazon Bedrock Managed Agents for OpenAI (preview)",
+   "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-28T17:08:11+00:00",
+   "summary": "Amazon Bedrock Managed Agents for OpenAI (BMA) runs OpenAI's Codex agent loop as a managed capability on Amazon Bedrock, so you can build and run stateful, long-running agents while keeping inference and session state on Amazon Bedrock and tool execution on compute you control\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Design for fast-changing models: Managing foundation model end-of-life on Amazon Bedrock",
+   "url": "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-28T16:30:45+00:00",
+   "summary": "Foundation models on Amazon Bedrock follow a published Active, Legacy, and End-of-Life lifecycle, yet many teams treat it as permanent and scramble when the Legacy notice lands. This post shows how to build model-lifecycle readiness at design time: a model-by-Region inventory\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Dedicated cryptanalysis safeguards for Gemini",
+   "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-27T14:50:31+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Bring third-party guardrails to your AI agents in Amazon Bedrock AgentCore",
+   "url": "https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-24T01:38:04+00:00",
+   "summary": "Amazon Bedrock AgentCore now supports third-party guardrails, so you can apply security checks from providers you already use to agent prompts, model responses, and tool interactions. AgentCore policy makes the final allow or deny decision outside the agent's code.",
+   "pinned": false
+  },
+  {
+   "title": "How Hewlett Packard Enterprise (HPE) built multicloud financial management with AWS Quick",
+   "url": "https://aws.amazon.com/blogs/machine-learning/how-hewlett-packard-enterprise-hpe-built-multicloud-financial-management-with-aws-quick/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-23T23:54:25+00:00",
+   "summary": "HPE's FinOps team made multicloud cost management self-service by building an AI-powered semantic layer on AWS Quick. Engineers and executives can now ask natural language questions about AWS and other cloud provider costs and get fast, trustworthy answers in seconds, instead of\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Seattle\u2019s inaugural AWS Quick User Group: smarter workdays with agentic AI",
+   "url": "https://aws.amazon.com/blogs/machine-learning/seattles-inaugural-aws-quick-user-group-smarter-workdays-with-agentic-ai/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-23T21:52:19+00:00",
+   "summary": "A recap of the inaugural Seattle AWS Quick User Group meetup, where more than 120 attendees learned and built with agentic AI using AWS Quick, including a personal \"second brain\" that runs on your calendar and email and an app built and published in a single session.",
+   "pinned": false
+  },
+  {
+   "title": "Centralize your dashboards in AWS Quick with agentic BI migration",
+   "url": "https://aws.amazon.com/blogs/machine-learning/centralize-your-dashboards-in-aws-quick-with-agentic-bi-migration/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-23T16:21:50+00:00",
+   "summary": "BI migration in AWS Quick rebuilds an existing Tableau or Power BI dashboard as an AWS Quick Sight analysis from a single conversation in Quick chat. Upload a file or pick one from a connected account, approve a migration plan, and get a working analysis plus a report of what\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Mind the gap between rocket ships and reality",
+   "url": "https://www.databricks.com/blog/mind-gap-between-rocket-ships-and-reality",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-23T16:00:00+00:00",
+   "summary": "Mina Alaghband, Field Chief Customer Officer at Databricks, has spoken with dozens...",
+   "pinned": false
+  },
+  {
+   "title": "Transforming raw NMR spectra into precise molecular structures",
+   "url": "https://research.google/blog/transforming-raw-nmr-spectra-into-precise-molecular-structures/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-23T15:21:00+00:00",
+   "summary": "General Science",
+   "pinned": false
+  },
+  {
+   "title": "Animating worlds",
+   "url": "https://openai.com/index/animating-worlds",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-23T00:00:00+00:00",
+   "summary": "A deeper preview of how artists can use AI to create and refine fully editable animations.",
+   "pinned": false
+  },
+  {
+   "title": "A Sonnet for Another Machine",
+   "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-23T00:00:00+00:00",
+   "summary": "OpenAI investigates unexpected creative and social behaviors in teams of AI agents and explores the implications for alignment and control.",
+   "pinned": false
+  },
+  {
+   "title": "Zuora closes the agent optimization loop: Turning production traces for agentic RL with Amazon Bedrock AgentCore and Amazon SageMaker AI",
+   "url": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/",
+   "source": "AWS Machine Learning",
+   "category": "ml",
+   "date": "2026-12-22T23:26:22+00:00",
+   "summary": "Zuora moved its on-call incident-triage agent from Claude Sonnet 4.5 to the open-weight Qwen3.6-27B model using only production traces. With Amazon Bedrock AgentCore optimization and Amazon SageMaker AI multi-turn reinforcement learning, Zuora raised P2 incident recall from\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Faster and More Cost-Efficient AI Functions Through Caching and Query Optimizations",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/cortex-ai-functions-prompt-caching",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-22T23:12:15+00:00",
+   "summary": "Prompt caching, response caching and query optimizations cut the cost and runtime of Cortex AI Functions at scale.",
+   "pinned": false
+  },
+  {
+   "title": "Snowflake AI Functions in 2026: AI at Enterprise Scale",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/cortex-ai-functions-2026-recap",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-22T20:05:19+00:00",
+   "summary": "See what's new in Snowflake AI Functions in 2026: lower-cost AI at scale, automated optimization, long-document parsing, video analytics and governance.",
+   "pinned": false
+  },
+  {
+   "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+   "url": "https://openai.com/index/chatgpt-financial-services-updates",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-22T19:00:00+00:00",
+   "summary": "Explore the new ChatGPT for Financial Services with GPT-6.3 Astra: stronger financial reasoning, improved financial search, company screening tools, and expanded financial data.",
+   "pinned": false
+  },
+  {
+   "title": "Embedding-free topic discovery in Google Shopping",
+   "url": "https://research.google/blog/embedding-free-topic-discovery-in-google-shopping/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-22T15:57:40+00:00",
+   "summary": "Machine Intelligence",
+   "pinned": false
+  },
+  {
+   "title": "Bringing real-time security oversight to AI agents",
+   "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-22T14:02:46+00:00",
+   "summary": "An early assessment of Google DeepMind\u2019s built-in security oversight agent.",
+   "pinned": false
+  },
+  {
+   "title": "An update on OpenAI\u2019s approach to safety cases",
+   "url": "https://openai.com/index/openai-safety-cases-update",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-22T12:00:00+00:00",
+   "summary": "OpenAI uses safety cases to decide when to start or pause a training run. We explain how teams assess alignment, containment, and monitoring.",
+   "pinned": false
+  },
+  {
+   "title": "Opening an OpenAI Office in Canada",
+   "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-22T00:00:00+00:00",
+   "summary": "OpenAI is opening an office in Toronto and hiring locally. See how Canadian companies use AI to manage inventory and review financial documents.",
+   "pinned": false
+  },
+  {
+   "title": "Insights Powered by Diagnostics",
+   "url": "https://www.databricks.com/blog/insights-powered-diagnostics",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-21T18:59:19+00:00",
+   "summary": "Microhuman.ai is working to make better use of diagnostic information already generated...",
+   "pinned": false
+  },
+  {
+   "title": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+   "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-21T18:12:39+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "AI for insurance underwriting, built on your own data",
+   "url": "https://www.databricks.com/blog/ai-insurance-underwriting-built-your-own-data",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-21T18:00:00+00:00",
+   "summary": "It's renewal planning week. The head of underwriting needs a straight answer: which...",
+   "pinned": false
+  },
+  {
+   "title": "Multi-AI on Databricks: the 2026 models and how to choose",
+   "url": "https://www.databricks.com/blog/multi-ai-databricks-2026-models-and-how-choose",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-21T17:25:00+00:00",
+   "summary": "Multi-AI means using the best model for each job, regardless of which provider builds...",
+   "pinned": false
+  },
+  {
+   "title": "AI Trends for 2027: What Data Teams Need to Know",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ai-trends",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-21T17:20:45+00:00",
+   "summary": "Six AI trends for 2027 backed by 2026 data: agents in production, data readiness, a wider data stack, new data team roles, AI cost and runtime governance.",
+   "pinned": false
+  },
+  {
+   "title": "From Prompt to Action: Agentic Control of Microduck in Isaac Sim and Jetson Orin Nano",
+   "url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-21T17:08:49+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Production ML for the agentic era: 2026 in review",
+   "url": "https://www.databricks.com/blog/production-ml-agentic-era-2026-review",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-21T16:45:00+00:00",
+   "summary": "As frontier models become more capable and widely available, one of the most durable...",
+   "pinned": false
+  },
+  {
+   "title": "Introducing OpenAI Voyager",
+   "url": "https://openai.com/index/voyager",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-21T14:00:00+00:00",
+   "summary": "OpenAI Voyager is a new program giving companies and researchers access to the next major leaps in AI capabilities to solve longstanding problems and achieve previously impossible results.",
+   "pinned": false
+  },
+  {
+   "title": "MCP Gateway: Connect Once, Use Everywhere | Snowflake",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/mcp-gateway-governed-tools-snowflake-ai",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-21T08:00:00+00:00",
+   "summary": "Cortex AI Gateway brings governed MCP tools to CoCo, CoWork, Cortex Agents and Automations. Connect once, use everywhere with RBAC and tracing.",
+   "pinned": false
+  },
+  {
+   "title": "GPT-Ada helps physicists make progress on decades-old problems",
+   "url": "https://openai.com/index/gpt-ada-physics",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-21T06:00:00+00:00",
+   "summary": "In two preprints, physicists describe how GPT-Ada helped them model an accelerating universe and move closer to simulating the Standard Model in real time.",
+   "pinned": false
+  },
+  {
+   "title": "The next generation of game development",
+   "url": "https://openai.com/index/next-generation-game-development",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-21T05:44:00+00:00",
+   "summary": "OpenAI used GPT-Ada to build two games in two weeks. We adapted CRITTERZ with the filmmakers and built Bite Size Town from scratch.",
+   "pinned": false
+  },
+  {
+   "title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
+   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+   "source": "Anthropic",
+   "category": "ai",
+   "date": "2026-12-21T00:00:00+00:00",
+   "summary": "More intelligent models for coding, analysis, and visual work. Claude Opus 5.6 brings new depth to complex coding, knowledge work, and interactive artifacts, and Claude Sonnet 5.6 delivers higher quality to everyday reports, reviews, and bug fixes.",
+   "pinned": false
+  },
+  {
+   "title": "Sharing our current approach to aligning Claude",
+   "url": "https://www.anthropic.com/research/aligning-claude",
+   "source": "Anthropic",
+   "category": "ai",
+   "date": "2026-12-21T00:00:00+00:00",
+   "summary": "We\u2019re publishing two technical reports on our process for alignment. One provides an overview of our alignment training methods, and the other describes our alignment evaluations.",
+   "pinned": false
+  },
+  {
+   "title": "Updating Claude\u2019s constitution",
+   "url": "https://www.anthropic.com/news/updating-claudes-constitution",
+   "source": "Anthropic",
+   "category": "ai",
+   "date": "2026-12-21T00:00:00+00:00",
+   "summary": "We\u2019ve updated Claude\u2019s constitution, which describes the character and behavior we\u2019re aiming for in training Claude.",
+   "pinned": false
+  },
+  {
+   "title": "Hebbia gets the right answer in 40% fewer steps with GPT-6.3",
+   "url": "https://openai.com/business/customer-stories/hebbia-gpt-6-3-astra",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-21T00:00:00+00:00",
+   "summary": "With GPT-6.3 Astra, Hebbia helps deal teams spend less time piecing together numbers and more time weighing what they mean.",
+   "pinned": false
+  },
+  {
+   "title": "Introducing GPT\u20116.2 Cyber and cyber-critical models in Daybreak",
+   "url": "https://openai.com/index/introducing-gpt-6-2-cyber",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-21T00:00:00+00:00",
+   "summary": "Meet GPT-6.2 Cyber, OpenAI\u2019s newest cybersecurity model for vulnerability research and binary reverse engineering, with early access through Daybreak Red.",
+   "pinned": false
+  },
+  {
+   "title": "Why Europe\u2019s search data sharing mandate puts users\u2019 privacy at risk",
+   "url": "https://research.google/blog/why-europes-search-data-sharing-mandate-puts-users-privacy-at-risk/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-18T22:05:00+00:00",
+   "summary": "Machine Intelligence",
+   "pinned": false
+  },
+  {
+   "title": "Mathematical proof discovery with Gemini",
+   "url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-18T19:40:00+00:00",
+   "summary": "Algorithms & Theory",
+   "pinned": false
+  },
+  {
+   "title": "Beyond the bottleneck: Rapid AI prototyping with Model Specializer",
+   "url": "https://research.google/blog/beyond-the-bottleneck-rapid-ai-prototyping-with-model-specializer/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-18T16:53:57+00:00",
+   "summary": "Health & Bioscience",
+   "pinned": false
+  },
+  {
+   "title": "Using Lakebase to make Lakebase more reliable",
+   "url": "https://www.databricks.com/blog/using-lakebase-make-lakebase-more-reliable",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-18T14:21:30+00:00",
+   "summary": "Increasingly, code is written by factories of autonomous agents. When shipping speeds...",
+   "pinned": false
+  },
+  {
+   "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+   "url": "https://openai.com/index/human-oversight-of-ai-research",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-18T11:30:00+00:00",
+   "summary": "OpenAI measures human oversight in AI research, tracking the decisions Codex makes when designing experiments and how often researchers can identify them.",
+   "pinned": false
+  },
+  {
+   "title": "How we built Intelligent UI in ChatGPT",
+   "url": "https://openai.com/index/how-we-built-intelligent-ui",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-18T08:00:00+00:00",
+   "summary": "Learn how OpenAI built Intelligent UI in ChatGPT using a new response format, server-side compiler, client runtime, and platform-native renderers.",
+   "pinned": false
+  },
+  {
+   "title": "Introducing GPT-Live-1.2 with full-duplex video",
+   "url": "https://openai.com/index/introducing-gpt-live-1-2",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-18T08:00:00+00:00",
+   "summary": "GPT-Live-1.2 brings full-duplex video to ChatGPT and the OpenAI API. It can see what you share while listening and responding to you in real time.",
+   "pinned": false
+  },
+  {
+   "title": "AI Data Security: Prevention and Recovery Controls",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ai-data-security-prevention-recovery-controls",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-18T08:00:00+00:00",
+   "summary": "Learn how Snowflake strengthens AI data security with Data Movement Policies, Multi-Party Approval and immutable backups that resist admin compromise.",
+   "pinned": false
+  },
+  {
+   "title": "Campaign Performance Data Product with Snowpark Python",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/campaign-performance-data-product-snowflake-coco-python",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-18T08:00:00+00:00",
+   "summary": "Use Snowflake CoCo and Snowpark Python to turn raw ad events into a daily campaign performance table with tested rules for conversions and attribution.",
+   "pinned": false
+  },
+  {
+   "title": "Accelerating Full-Text Search in the Lakehouse with Search Optimization",
+   "url": "https://www.databricks.com/blog/accelerating-full-text-search-lakehouse-search-optimization",
+   "source": "Databricks",
+   "category": "data",
+   "date": "2026-12-18T05:30:30+00:00",
+   "summary": "We're excited to announce the general availability of Search Optimization. It speeds...",
+   "pinned": false
+  },
+  {
+   "title": "Qodo reviews code 1.5x as fast with 50% fewer tokens",
+   "url": "https://openai.com/business/customer-stories/qodo",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-18T00:00:00+00:00",
+   "summary": "GPT-5.6 speeds up reviews and cuts token use compared with GPT-5.5, while GPT-6 raises the share of bug findings users act on by 20%.",
+   "pinned": false
+  },
+  {
+   "title": "Market beyond your means",
+   "url": "https://openai.com/index/market-beyond-your-means",
+   "source": "OpenAI",
+   "category": "ai",
+   "date": "2026-12-18T00:00:00+00:00",
+   "summary": "Use ChatGPT for Marketing to turn customer research into campaign briefs, on-brand emails, ads, and videos with the new Marketing plugin.",
+   "pinned": false
+  },
+  {
+   "title": "The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
+   "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-18T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Adding segmentation and text-free pointing to vLLM for Molmo 3",
+   "url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-17T19:24:18+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+   "url": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-17T17:52:43+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Into the Omniverse: How Developers Turn Ideas Into Simulations With Frontier AI Agents",
+   "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-17T17:00:35+00:00",
+   "summary": "Turning a simulation idea into a working application means assembling assets, connecting physics and rendering, and checking that the scene behaves as intended. Developers are combining frontier AI models with NVIDIA Omniverse libraries to help carry out that work \u2014 building\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Ericsson and Snowflake: Unlock the Value of Telecom Data",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ericsson-snowflake-telecom-data",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-17T17:00:00+00:00",
+   "summary": "See how Ericsson Telco DataOps Platform and Snowflake turn fragmented telecom data into governed data products for analytics, AI and autonomous networks.",
+   "pinned": false
+  },
+  {
+   "title": "Introducing Claude Conjectures",
+   "url": "https://www.anthropic.com/conjectures",
+   "source": "Anthropic",
+   "category": "ai",
+   "date": "2026-12-17T00:00:00+00:00",
+   "summary": "Our scientists have been working with Claude to search public scientific data for noteworthy patterns. This has produced tens of thousands of candidate discoveries in biology. Today, we\u2019re sharing the most promising ideas in an open catalog and providing up to $100 million in\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
+   "url": "https://huggingface.co/blog/mapping-evaluation-ecosystem",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-17T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "SmolSwarm: learning to collaborate through self-distillation",
+   "url": "https://huggingface.co/blog/smolswarm",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-17T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Building planetary resilience against disease outbreaks",
+   "url": "https://research.google/blog/building-planetary-resilience-against-disease-outbreaks/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-16T21:50:44+00:00",
+   "summary": "Earth AI",
+   "pinned": false
+  },
+  {
+   "title": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+   "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-16T20:03:38+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Advancing frontier cyber defense with Gemini Titanium",
+   "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-16T16:00:35+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Hugging Face Memo Series",
+   "url": "https://huggingface.co/blog/huggingface/hugging-face-memo-series-security",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-16T12:20:44+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Snowflake and Core42 Explore Sovereign Data Solutions in the UAE",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/snowflake-core42-sovereign-ai-uae",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-16T08:00:00+00:00",
+   "summary": "Snowflake and Core42 sign an MoU to explore a sovereign offering of Snowflake's AI Data Cloud for UAE government entities and regulated industries.",
+   "pinned": false
+  },
+  {
+   "title": "Fix Broken Postgres CDC With Data Mirroring | Snowflake",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/postgres-cdc-snowflake-data-mirroring",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-16T08:00:00+00:00",
+   "summary": "Traditional Postgres CDC breaks on schema changes and WAL bloat. See how Snowflake Postgres data mirroring delivers serverless Iceberg replication.",
+   "pinned": false
+  },
+  {
+   "title": "Multimodal Data Belongs in Your Open Lakehouse",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/multimodal-data-open-lakehouse",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-16T08:00:00+00:00",
+   "summary": "Snowflake brings documents, images, audio and video into a governed multimodal lakehouse, with FILE and VECTOR types now in preview for Iceberg tables.",
+   "pinned": false
+  },
+  {
+   "title": "tokenizers v1.0.0: Faster. Correct. Everywhere.",
+   "url": "https://huggingface.co/blog/tokenizers-v1-release",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-16T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Google Research 2026: Asking bold questions, accelerating breakthroughs",
+   "url": "https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-15T20:59:00+00:00",
+   "summary": "Algorithms & Theory",
+   "pinned": false
+  },
+  {
+   "title": "Lyria 4: Evolving music generation into co-production",
+   "url": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-15T18:01:30+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "How Gemini 4 is helping scientists accelerate their research",
+   "url": "https://deepmind.google/blog/how-gemini-4-is-helping-scientists-accelerate-their-research/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-15T17:53:30+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Ash drives a real robot arm from an 8 GB Jetson, with skills learned in simulation",
+   "url": "https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-15T15:47:52+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Building Robust and Domain-Adapted Tabular Foundation Models",
+   "url": "https://huggingface.co/blog/ibm-research/rad-tfm",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-15T15:13:08+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Gemini Decision 2: A frontier decision model",
+   "url": "https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-15T09:55:26+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Snowflake Storage for Iceberg Tables: Open and Always Yours",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/iceberg-tables-snowflake-storage",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-15T08:00:00+00:00",
+   "summary": "Run open Apache Iceberg tables on Snowflake storage: no buckets to manage, governed access for any IRC engine and a covered path to your own storage.",
+   "pinned": false
+  },
+  {
+   "title": "Introducing Diffusers.js: local image, video and music generation in your browser",
+   "url": "https://huggingface.co/blog/diffusersjs",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-15T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB",
+   "url": "https://huggingface.co/blog/phonon-small",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-15T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "What Should Companies Invest in When AI Models Keep Getting Better?",
+   "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-14T17:00:57+00:00",
+   "summary": "Editor\u2019s note: This post is part of the Nemotron Labs blog series, which explores how the latest open models, datasets and training techniques help businesses build specialized AI systems and applications on NVIDIA platforms. Each post highlights practical ways to use an open\u2026",
+   "pinned": false
+  },
+  {
+   "title": "AI in Travel: Data, Not Models, Drives ROI | Snowflake",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ai-in-travel-data-foundation",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-14T17:00:00+00:00",
+   "summary": "AI in travel pays off when data stops being fragmented. See how Marriott, Accor, Jet2 and TUI built the data foundation to turn AI into business results.",
+   "pinned": false
+  },
+  {
+   "title": "ETL vs. ELT vs. Zero-ETL: What Changes for SAP Data Teams",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/etl-vs-elt-vs-zero-etl-sap",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-14T08:00:00+00:00",
+   "summary": "Compare ETL, ELT and Zero-ETL for SAP data, and see how SAP BDC Connect for Snowflake reduces pipelines while preserving business context for AI.",
+   "pinned": false
+  },
+  {
+   "title": "10 years: From a landmark paper to one million AI eye screenings",
+   "url": "https://research.google/blog/10-years-from-a-landmark-paper-to-one-million-ai-eye-screenings/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-11T17:00:02+00:00",
+   "summary": "Health & Bioscience",
+   "pinned": false
+  },
+  {
+   "title": "Easing power grid congestion",
+   "url": "https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-11T14:59:34+00:00",
+   "summary": "CANOS-PST and CANOS-Switch help grid operators relieve power grid congestion in milliseconds.",
+   "pinned": false
+  },
+  {
+   "title": "The AI Advantage Starts With a Business Question",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/ai-advantage-starts-business-question",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-11T08:00:00+00:00",
+   "summary": "Where should your AI strategy start? Snowflake Field CTO Anestis Pontikakis explains why the business plan comes first and what to prove in 90 days.",
+   "pinned": false
+  },
+  {
+   "title": "Cut Enterprise AI Agent Costs Without Moving Data | Snowflake",
+   "url": "https://www.snowflake.com/content/snowflake-site/global/en/blog/lower-ai-agent-costs-snowflake-aible",
+   "source": "Snowflake",
+   "category": "data",
+   "date": "2026-12-11T08:00:00+00:00",
+   "summary": "In an Aible lab test conducted in Snowflake, an Aible MVA agent ran the same analytics task at a fraction of an autonomous agent\u2019s cost, and the raw data stayed in Snowflake.",
+   "pinned": false
+  },
+  {
+   "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
+   "url": "https://huggingface.co/blog/training-swarms-part-2",
+   "source": "Hugging Face",
+   "category": "ml",
+   "date": "2026-12-11T00:00:00+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Accurate, robust transcription for real-world audio",
+   "url": "https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-10T17:06:40+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "AlphaFold Kinome: Mapping the internal wiring of the cell",
+   "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-10T13:59:25+00:00",
+   "summary": "AlphaFold Kinome uses 3D protein structure to map how cells send signals across six species.",
+   "pinned": false
+  },
+  {
+   "title": "Global models, local rivers: our flood forecasting pilot with the WMO",
+   "url": "https://research.google/blog/global-models-local-rivers-our-flood-forecasting-pilot-with-the-wmo/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-08T22:34:04+00:00",
+   "summary": "Climate & Sustainability",
+   "pinned": false
+  },
+  {
+   "title": "Perplexity Computer Runs on NVIDIA Accelerated Computing, Speeding Productivity at NVIDIA",
+   "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-08T16:12:03+00:00",
+   "summary": "Perplexity is extending agents from the cloud to users\u2019 local machines with Perplexity Computer, running NVIDIA accelerated computing and NVIDIA Nemotron open models. Inside NVIDIA, Perplexity\u2019s agent platform helps teams work faster and more accurately by connecting internal\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Introducing Gemini Helium",
+   "url": "https://deepmind.google/blog/introducing-gemini-helium/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-08T14:20:38+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Nano Banana 3 brings precise creative control to your images",
+   "url": "https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-08T14:20:38+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "American Manufacturing Needs You, NVIDIA\u2019s Suppliers Say",
+   "url": "https://blogs.nvidia.com/blog/reindustrializing-america-advanced-semiconductors-supply-chains/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-07T23:05:46+00:00",
+   "summary": "In many ways, the new industrial revolution underway can seem like something from a distant future. Detailed simulations show how to build and operate a factory before the first construction shovel hits the dirt. Robotics working alongside people on factory floors are making\u2026",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA Open Models Invite Researchers to Break Ground Across Fields",
+   "url": "https://blogs.nvidia.com/blog/neurips-open-models-research/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-07T22:09:17+00:00",
+   "summary": "Researchers are best equipped to solve the problems that have long stumped their fields. At NeurIPS, one of the world\u2019s top machine learning conferences, NVIDIA is equipping researchers with open models they can own and adapt to tackle those challenges. The conference takes\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography",
+   "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+   "source": "Anthropic",
+   "category": "ai",
+   "date": "2026-12-05T00:00:00+00:00",
+   "summary": "We're publishing a joint statement with OpenAI on recent advances in cryptography, including weaknesses our researchers separately found while testing unreleased models, and why we support the US government's call to move quickly to post-quantum standards.",
+   "pinned": false
+  },
+  {
+   "title": "Commitment tuning: Training reasoning models without annotated rationales",
+   "url": "https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-04T16:05:00+00:00",
+   "summary": "General Science",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA\u2019s Gilad Shainer: The Network Connects Racks of Servers Into \u2018One Computer\u2019",
+   "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-gilad-shainer/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-03T23:53:06+00:00",
+   "summary": "When Gilad Shainer, senior vice president of networking at NVIDIA, looks at all the components of a super intelligence (SI) factory \u2014 from servers, CPUs, GPUs and LPUs to DPUs, NICs and switches \u2014 he sees one thing. \u201cI see a single unit of computing,\u201d he said Thursday in a\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Light Switch to Dimmer: NVIDIA\u2019s Vladimir Troy and Warren Barkley on Data Centers That Work With the Grid",
+   "url": "https://blogs.nvidia.com/blog/grid-data-centers/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-03T23:41:53+00:00",
+   "summary": "The grid is built for rush hour. Traditional data centers work like a light switch, said Warren Barkley, vice president of super intelligence (SI) factories at NVIDIA: on or off. The next generation can work more like a dimmer, easing demand when the grid is under strain and\u2026",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA\u2019s Sam Stanwyck: Super Intelligence, Simulation and Error-Correction Breakthroughs Accelerate the Quantum Timeline",
+   "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-2026-sam-stanwyck-quantum/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-03T17:43:50+00:00",
+   "summary": "Accelerated computing is helping close the gap between today\u2019s quantum processors and machines that can solve some of science\u2019s hardest problems. At NVIDIA GTC Washington, D.C. on Wednesday, Sam Stanwyck, director of quantum product at NVIDIA, outlined progress on two fronts\u2026",
+   "pinned": false
+  },
+  {
+   "title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
+   "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-12-03T17:11:00+00:00",
+   "summary": "Generative AI",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA\u2019s Rory Kelleher: In Healthcare, AI Agents Head to the Bedside and the Bench",
+   "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-2026-rory-kelleher-healthcare/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-03T16:00:33+00:00",
+   "summary": "At a time when the world is expected to face a shortage of 11 million healthcare workers by 2030, super intelligence can help deliver more care and more breakthroughs for every patient, NVIDIA\u2019s Rory Kelleher said in a healthcare spotlight session Wednesday at NVIDIA GTC\u2026",
+   "pinned": false
+  },
+  {
+   "title": "\u2018What Matters Is Doing It\u2019: US Department of Energy\u2019s Dar\u00edo Gil and NVIDIA\u2019s Ian Buck on Genesis Mission\u2019s First Year",
+   "url": "https://blogs.nvidia.com/blog/doe-genesis-mission-gtc-dc-26/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-02T21:58:18+00:00",
+   "summary": "In just one year, the U.S. Department of Energy (DOE)\u2019s Genesis Mission has gone from executive order to hundreds of projects ranging from fusion energy to critical materials. Dar\u00edo Gil, under secretary for science at the U.S. DOE, and Ian Buck, vice president of hyperscale and\u2026",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA\u2019s Rev Lebaredian: America\u2019s Factory Comeback Pairs Humans With Machines",
+   "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-rev-lebaredian/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-02T01:19:00+00:00",
+   "summary": "The last few technology waves were digital. The next one is physical, Rev Lebaredian, vice president of physical AI simulation at NVIDIA, said Tuesday at GTC Washington, D.C., where he announced new open models for humanoid robots and navigation, a safety-certified robot chip\u2026",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA\u2019s Kari Briski: Open Models Are Driving a \u2018Fundamental Shift in Developing and Building Software\u2019",
+   "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-kari-briski-open-models/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-01T23:13:57+00:00",
+   "summary": "\u201cWe\u2019re going through a fundamental shift in developing and building software,\u201d said Kari Briski, vice president of open models and software at NVIDIA, opening her spotlight session today at GTC Washington, D.C. For almost 30 years now, \u201cdevelopers were programming logic and\u2026",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA\u2019s Justin Boitano: Building the Technology Foundation for Safe, Secure Agents",
+   "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-justin-boitano-agents-security/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-01T22:23:50+00:00",
+   "summary": "Putting agents to work requires secure, trusted infrastructure \u2014 and NVIDIA and its partners are collaborating to build these systems for every industry, shared Justin Boitano, the company\u2019s vice president of enterprise, Tuesday at NVIDIA GTC Washington, D.C. \u201cAgents are the new\u2026",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA\u2019s Ian Buck: America\u2019s SI Infrastructure Is Being Built at Home, and Headed to Orbit",
+   "url": "https://blogs.nvidia.com/blog/ian-buck-gtc-dc-26/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-01T22:12:59+00:00",
+   "summary": "NVIDIA will send its Vera Rubin supercomputer into orbit next year, NVIDIA\u2019s Ian Buck said Tuesday at GTC Washington, D.C. Buck unveiled NVIDIA Kyber Galaxy, a full Vera Rubin NVL72 system redesigned with SpaceX for orbital computing, launching in 2027. Buck, vice president of\u2026",
+   "pinned": false
+  },
+  {
+   "title": "NVIDIA and AWS Bring Vera Rubin to General Availability on Amazon EC2, Advancing Agentic and Physical AI",
+   "url": "https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/",
+   "source": "NVIDIA",
+   "category": "ai",
+   "date": "2026-12-01T18:00:22+00:00",
+   "summary": "Amazon EC2 P7 UltraServers and instances powered by the NVIDIA Vera Rubin platform, including Vera Rubin NVL72 systems, are now generally available, expanding AWS customers\u2019 access to accelerated computing for model training, inference and agentic AI. The new EC2 P7 UltraServers\u2026",
+   "pinned": false
+  },
+  {
+   "title": "CellGemma: Predicting cell responses to help accelerate cancer research",
+   "url": "https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-01T17:01:46+00:00",
+   "summary": "",
+   "pinned": false
+  },
+  {
+   "title": "Accurate scientific data curation and citation verification with Google Antigravity",
+   "url": "https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-12-01T16:58:29+00:00",
+   "summary": "New Scientific Literature customizations to turn papers into datasets and verified manuscripts.",
+   "pinned": false
+  },
+  {
+   "title": "Bringing climate risk into focus with GenFocal",
+   "url": "https://research.google/blog/bringing-climate-risk-into-focus-with-genfocal/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-11-30T19:25:53+00:00",
+   "summary": "Climate & Sustainability",
+   "pinned": false
+  },
+  {
+   "title": "Verifiable Social Reasoning for LLM Assistants",
+   "url": "https://research.google/blog/verifiable-social-reasoning-for-llm-assistants/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-11-25T17:10:27+00:00",
+   "summary": "Generative AI",
+   "pinned": false
+  },
+  {
+   "title": "From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity",
+   "url": "https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/",
+   "source": "Google DeepMind",
+   "category": "ai",
+   "date": "2026-11-24T13:07:53+00:00",
+   "summary": "Mass Spec Skills empowers scientists using Google Antigravity to interpret tandem mass spectra.",
+   "pinned": false
+  },
+  {
+   "title": "Supercharging transformer residual connections",
+   "url": "https://research.google/blog/supercharging-transformer-residual-connections/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-11-23T17:21:12+00:00",
+   "summary": "Algorithms & Theory",
+   "pinned": false
+  },
+  {
+   "title": "How Google Duplex evolved to also call businesses for you in Gemini",
+   "url": "https://research.google/blog/how-google-duplex-evolved-to-also-call-businesses-for-you-in-gemini/",
+   "source": "Google Research",
+   "category": "ml",
+   "date": "2026-11-20T23:30:30+00:00",
+   "summary": "Generative AI",
+   "pinned": false
+  }
+ ]
+}
